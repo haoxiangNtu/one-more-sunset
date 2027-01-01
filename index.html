@@ -1813,9 +1813,75 @@ function makeTeakDeckTex() {
   return tex;
 }
 
-// Organic Multi-Ridged Sculpted Mountain Builder (replaces ugly 4-sided low-poly pyramids!)
+// Sparkling Ceramic Turquoise Mosaic Pool Tile Texture for 57F Infinity Pool!
+function makePoolTileTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#18a8ce'; ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 16) {
+    for (let x = 0; x < 256; x += 16) {
+      const k = ((x * 7 + y * 13) % 5);
+      ctx.fillStyle = k === 0 ? '#24c4e8' : (k === 1 ? '#18b2d8' : (k === 2 ? '#34d4f2' : '#149ec4'));
+      ctx.fillRect(x + 1, y + 1, 14, 14);
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 14);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+// Hand-Carved Ivory Limestone Scalloped Fish-Scale Texture for Singapore Merlion!
+function makeMerlionScaleTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#f2e8db'; ctx.fillRect(0, 0, 256, 256);
+  for (let row = 0; row < 12; row++) {
+    const y = row * 22;
+    const off = (row % 2) * 16;
+    for (let col = -1; col < 10; col++) {
+      const x = col * 32 + off;
+      ctx.fillStyle = row % 2 ? '#f7efe4' : '#ede1d2';
+      ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI); ctx.fill();
+      ctx.strokeStyle = 'rgba(132,114,98,.42)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(x, y, 16, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 3);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+// Architectural Herringbone Granite & Sandstone Plaza Tile Texture!
+function makePlazaTileTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#d8c5ae'; ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 32) {
+    for (let x = 0; x < 256; x += 32) {
+      const alt = ((x + y) / 32) % 2 === 0;
+      ctx.fillStyle = alt ? '#e2d1bc' : '#cfb99e';
+      ctx.fillRect(x + 1, y + 1, 30, 30);
+      ctx.strokeStyle = 'rgba(116,96,78,.28)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 1, y + 1, 30, 30);
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+// Organic Multi-Ridged Sculpted Mountain Builder (rich terraced Shinkai alpine & Karst cliffs!)
 function createSculptedMountain(rad, height, isSnowPeak = true) {
-  const geo = new THREE.CylinderGeometry(0.06, 1.0, 1.0, 32, 16, true);
+  const geo = new THREE.CylinderGeometry(0.06, 1.0, 1.0, 40, 20, true);
   geo.translate(0, 0.5, 0);
   const pos = geo.attributes.position;
   const cols = new Float32Array(pos.count * 3);
@@ -1825,31 +1891,33 @@ function createSculptedMountain(rad, height, isSnowPeak = true) {
     let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const a = Math.atan2(z, x);
     const baseR = Math.hypot(x, z);
-    // Natural sculptural ridges + soft convex alpine slope profile
-    const profile = isSnowPeak ? Math.pow(1 - y, 0.86) : Math.pow(1 - y * 0.96, 0.56);
-    const ridge = 1 + 0.16 * Math.sin(a * 3 + y * 2.2) + 0.11 * Math.cos(a * 5 - y * 3.1) + 0.06 * Math.sin(a * 7 + 1.4);
-    const rFinal = (baseR > 0.001 ? profile * ridge : 0) * rad;
-    const yWarp = y * height + Math.sin(a * 3) * (1 - y) * y * height * 0.08;
+    const profile = isSnowPeak ? Math.pow(1 - y, 0.84) : Math.pow(1 - y * 0.94, 0.52);
+    const crag = 1 + 0.18 * Math.sin(a * 3 + y * 2.4) + 0.12 * Math.cos(a * 5 - y * 3.4) + 0.08 * Math.sin(a * 8 + y * 5.2) + 0.04 * Math.cos(y * 16.0);
+    const rFinal = (baseR > 0.001 ? profile * crag : 0) * rad;
+    const yWarp = y * height + Math.sin(a * 3) * (1 - y) * y * height * 0.09;
     pos.setXYZ(i, Math.cos(a) * rFinal, yWarp, Math.sin(a) * rFinal * 0.9);
 
+    const strata = 0.5 + 0.5 * Math.sin(y * 22 + a * 3);
     if (isSnowPeak) {
-      // Deep atmospheric violet-slate foothills -> rock -> rosy-alpenglow snow summits!
-      const snowLine = 0.52 + 0.12 * Math.sin(a * 4 + 1.1);
+      const snowLine = 0.48 + 0.14 * Math.sin(a * 4 + 1.1);
       if (y > snowLine) {
-        const k = smoothstep(snowLine, snowLine + 0.16, y);
-        c.setHex(0x4b5878).lerp(new THREE.Color(0xffe9df), k);
+        const k = smoothstep(snowLine, snowLine + 0.14, y);
+        c.setHex(0x4c587a).lerp(new THREE.Color(0xffeae2), k);
       } else {
-        c.setHex(0x3a4a68).lerp(new THREE.Color(0x5a6484), y / Math.max(0.01, snowLine));
+        c.setHex(0x364464).lerp(new THREE.Color(0x5e6a8c), y / Math.max(0.01, snowLine));
+        c.lerp(new THREE.Color(0x2d3854), strata * .18);
       }
     } else {
-      // Soft jade-mist Guilin Karst peaks!
-      c.setHex(0x284e4a).lerp(new THREE.Color(0x4b7862), smoothstep(0.15, 0.85, y));
+      // Rich Guilin Karst limestone cliff faces + lush emerald moss summit caps + misty base!
+      c.setHex(0x2c4e50).lerp(new THREE.Color(0x4a7662), smoothstep(0.18, 0.72, y));
+      if (y > 0.68) c.lerp(new THREE.Color(0x6c9668), smoothstep(0.68, 0.95, y) * .65);
+      else c.lerp(new THREE.Color(0x6f7c7e), strata * .24);
     }
     cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   geo.computeVertexNormals();
-  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.02 }));
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.90, metalness: 0.03 }));
 }
 
 // Cinematic Makoto Shinkai / Genshin Sunset Biome Palettes
@@ -1881,6 +1949,9 @@ const WORLD3D = {
   flyerCapsules: [],
   merlionSpray: null,
   bumboats: [],
+  mbsElevator: null,
+  poolFloats: [],
+  seagulls: [],
   penguinNpc: null,
   catNpc: null,
   fireworkBursts: [],
@@ -2176,19 +2247,28 @@ function build3DWorld(scene) {
   scene.add(WORLD3D.weatherPoints);
 }
 
-/* ==================== PAINTERLY GHIBLI 3D TREES & GLOWING LAMPS ==================== */
+/* ==================== ORNATE WROUGHT-IRON GLASS LANTERN LAMPS ==================== */
 function addLampPost(scene, x, z, warmHex = 0xffd272) {
   const y = getGroundHeight(x, z);
   const g = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, .45, 8), stdMat(0x2c263d, .6, .35));
-  base.position.y = .22; g.add(base);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.07, .12, 4.3, 8), stdMat(0x2c263d, .6, .35));
-  pole.position.y = 2.2; pole.castShadow = true; g.add(pole);
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(.48, .34, 8), stdMat(0x2c263d, .5, .4));
-  cap.position.y = 4.76; g.add(cap);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.26, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
-  bulb.position.y = 4.46; g.add(bulb);
-  addGlowHalo(g, 0, 4.46, 0, warmHex, 3.2, .68);
+  const iron = stdMat(0x2b263b, .48, .48);
+  const brass = stdMat(0xdca952, .35, .52);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .28, .55, 10), iron);
+  base.position.y = .27; g.add(base);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(.16, .04, 6, 12), brass);
+  collar.rotation.x = Math.PI / 2; collar.position.y = .56; g.add(collar);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.062, .105, 4.1, 10), iron);
+  pole.position.y = 2.35; pole.castShadow = true; g.add(pole);
+  const neckRing = new THREE.Mesh(new THREE.TorusGeometry(.12, .03, 6, 12), brass);
+  neckRing.rotation.x = Math.PI / 2; neckRing.position.y = 4.12; g.add(neckRing);
+  // Beveled Hexagonal Glass Lantern Housing + Filigree Finial Spire!
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(.24, .18, .48, 6), new THREE.MeshBasicMaterial({ color: 0xfff8de }));
+  glass.position.y = 4.44; g.add(glass);
+  const hood = new THREE.Mesh(new THREE.ConeGeometry(.34, .26, 6), iron);
+  hood.position.y = 4.80; g.add(hood);
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), brass);
+  finial.position.y = 4.96; g.add(finial);
+  addGlowHalo(g, 0, 4.46, 0, warmHex, 3.0, .62);
   g.position.set(x, y, z);
   scene.add(g);
   addCylCollider(x, z, .24, y + 4.8);
@@ -2839,13 +2919,45 @@ function buildZone4Singapore(scene) {
 
   // ==================== 1. ARCHITECTURAL MARINA BAY SANDS (金沙帆船酒店) + CURVED A-FRAME TOWERS + 57F INFINITY POOL! ====================
   const mbs = new THREE.Group();
-  const marblePromMat = stdMat(0xe6d8c8, .82, .06, { map: makePaintedTerrainTex() });
-  // Spacious 6m-wide Bayfront Marble Promenade connecting Helix Bridge cleanly without accidental tower collision!
+  const marblePromMat = stdMat(0xe8dacb, .80, .06, { map: makePlazaTileTex() });
+  // Spacious 6m-wide Bayfront Herringbone Marble Promenade!
   const podium = new THREE.Mesh(new THREE.BoxGeometry(15.2, 2.4, 38.0), marblePromMat);
   podium.position.set(.8, .95, 1.0); podium.receiveShadow = true; mbs.add(podium);
-  // Warm golden architectural podium fascia rim & glowing bayfront mall arcade windows!
   const podRim = new THREE.Mesh(new THREE.BoxGeometry(15.35, .18, 38.15), ringMat);
   podRim.position.set(.8, 2.10, 1.0); mbs.add(podRim);
+  // Warm Bayfront Bollard Lights & Heliconia Flower Planters along the MBS Waterfront Edge!
+  const planterMat = stdMat(0x5c4a46, .78);
+  for (const bz of [-13, -5, 11, 16]) {
+    const planter = new THREE.Mesh(new THREE.BoxGeometry(.95, .52, 2.2), planterMat);
+    planter.position.set(7.4, 2.40, bz); mbs.add(planter);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(.58, 10, 8), stdMat(0x2e824c, .75));
+    bush.scale.set(.85, .75, 1.8); bush.position.set(7.4, 2.82, bz); mbs.add(bush);
+    const boll = new THREE.Mesh(new THREE.CylinderGeometry(.08, .10, .82, 8), stdMat(0x3a3248, .5, .4));
+    boll.position.set(7.5, 2.55, bz + 2.2); mbs.add(boll);
+    const bTop = new THREE.Mesh(new THREE.SphereGeometry(.10, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe498 }));
+    bTop.position.set(7.5, 3.0, bz + 2.2); mbs.add(bTop);
+  }
+
+  // ICONIC FLOATING LV CRYSTAL PAVILION (水上水晶玻璃馆) gleaming on Marina Bay directly in front of MBS!
+  const lvGrp = new THREE.Group();
+  const lvBase = new THREE.Mesh(new THREE.CylinderGeometry(3.9, 4.2, 1.8, 8), marblePromMat);
+  lvBase.position.y = .75; lvGrp.add(lvBase);
+  const lvGlass = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.6, 3.8, 2.9, 8),
+    new THREE.MeshStandardMaterial({ color: 0xb8f4ff, emissive: 0xffd088, emissiveIntensity: .46, roughness: .10, metalness: .35, transparent: true, opacity: .72 })
+  );
+  lvGlass.position.y = 3.1; lvGrp.add(lvGlass);
+  const lvCap = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.2, 8), stdMat(0xf4f8fc, .28, .48));
+  lvCap.position.y = 5.15; lvGrp.add(lvCap);
+  const lvCore = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 2.4), new THREE.MeshBasicMaterial({ color: 0xffe4a0 }));
+  lvCore.position.y = 2.8; lvGrp.add(lvCore);
+  // Connecting crystal footbridge from MBS Promenade to Floating Crystal Pavilion!
+  const lvBridge = new THREE.Mesh(new THREE.BoxGeometry(4.8, .28, 2.2), marblePromMat);
+  lvBridge.position.set(-4.8, 1.98, 0); lvGrp.add(lvBridge);
+  addGlowHalo(lvGrp, 0, 3.6, 0, 0xffe298, 7.5, .42);
+  lvGrp.position.set(14.5, 0, -4.5);
+  mbs.add(lvGrp);
+
   const atriumGlass = new THREE.MeshStandardMaterial({ color: 0x4b5c8a, emissive: 0x9c7244, emissiveIntensity: .34, roughness: .22, metalness: .42 });
   const lobbyBox = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.2, 23.8), atriumGlass);
   lobbyBox.position.set(0, 3.6, 0); mbs.add(lobbyBox);
@@ -2854,7 +2966,7 @@ function buildZone4Singapore(scene) {
     mullion.position.set(0, 3.6, lz); mbs.add(mullion);
   }
 
-  // Gleaming Golden Express Bayfront Sky-Lift Portal at (-132.2, 22.5) -> local (+5.8, +4.5)!
+  // Gleaming Golden Express Bayfront Sky-Lift Portal + Real Animated Glass Sightseeing Elevator Shaft & Gliding Car!
   const liftArch = new THREE.Group();
   for (const lz of [-1.0, 1.0]) {
     const col = new THREE.Mesh(new THREE.CylinderGeometry(.11, .14, 3.2, 8), stdMat(0xf0c258, .35, .5));
@@ -2868,29 +2980,41 @@ function buildZone4Singapore(scene) {
   liftArch.position.set(5.8, 2.15, 4.5);
   mbs.add(liftArch);
 
+  // Real Vertical Glass Sightseeing Elevator Track & Animated Glowing Golden Elevator Capsule between Tower 2 & 3!
+  const shaftTrack = new THREE.Mesh(new THREE.BoxGeometry(.85, 22.0, 1.15), new THREE.MeshStandardMaterial({ color: 0xc2ecff, transparent: true, opacity: .28, roughness: .12, metalness: .35 }));
+  shaftTrack.position.set(2.35, 13.0, 4.5); mbs.add(shaftTrack);
+  const elevCar = new THREE.Group();
+  const elevBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.75, 1.35), new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffc668, emissiveIntensity: .88, roughness: .18, metalness: .3 }));
+  elevCar.add(elevBody);
+  const elevRim = new THREE.Mesh(new THREE.BoxGeometry(1.24, .14, 1.44), ringMat);
+  elevRim.position.y = .85; elevCar.add(elevRim);
+  addGlowHalo(elevCar, 0, 0, 0, 0xffd884, 3.6, .52);
+  elevCar.position.set(2.55, 8.0, 4.5);
+  mbs.add(elevCar);
+  WORLD3D.mbsElevator = elevCar;
+
   const towerMat = new THREE.MeshStandardMaterial({
     map: makeGlassTowerTex(), emissive: 0x36305c, emissiveIntensity: .52, roughness: .28, metalness: .38
   });
   const finMat = stdMat(0xdce6f8, .36, .52);
-  // 3 Iconic Curved/Leaning Twin-Slab A-Frame Glass Towers (Real Marina Bay Sands Silhouette!)
+  // 3 Iconic Curved/Leaning Twin-Slab A-Frame Glass Towers with Sculpted Horizontal 3D Balcony Relief Fins!
   for (const tz of [-9.0, 0, 9.0]) {
     const tw = new THREE.Group();
-    // East & West gracefully inward-leaning playing-card glass slabs converging into upper crown!
     const eastWing = new THREE.Mesh(new THREE.BoxGeometry(1.75, 22.8, 5.4), towerMat);
     eastWing.position.set(1.22, 12.6, 0); eastWing.rotation.z = 0.068; eastWing.castShadow = true; tw.add(eastWing);
     const westWing = new THREE.Mesh(new THREE.BoxGeometry(1.75, 22.8, 5.4), towerMat);
     westWing.position.set(-1.22, 12.6, 0); westWing.rotation.z = -0.068; westWing.castShadow = true; tw.add(westWing);
-    // Warm sunlit interior glass atrium core + crisp solid upper tower crown joining the leaning wings!
     const core = new THREE.Mesh(new THREE.BoxGeometry(1.5, 22.0, 4.8), atriumGlass);
     core.position.set(0, 12.2, 0); tw.add(core);
     const crownCap = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 5.45), towerMat);
     crownCap.position.set(0, 22.1, 0); tw.add(crownCap);
-    // Crisp architectural horizontal sky-bands matched neatly to exact leaning width
-    for (const [by, bw] of [[8.0, 4.15], [14.5, 3.65], [20.5, 3.25]]) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(bw, .24, 5.55), finMat);
+    // 6 Sculpted Architectural Sky-Balcony Relief Ledges per tower!
+    for (let b = 0; b < 6; b++) {
+      const by = 5.4 + b * 3.1;
+      const bw = 4.45 - (by / 24) * 1.15;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(bw, .18, 5.62), finMat);
       band.position.set(0, by, 0); tw.add(band);
     }
-    // Subtle luminous golden vertical climb-guide light strip on the bayfront wall!
     const strip = new THREE.Mesh(new THREE.BoxGeometry(.14, 21.5, .24), new THREE.MeshBasicMaterial({ color: 0xffe494 }));
     strip.position.set(2.18, 12.6, 0); strip.rotation.z = 0.068; tw.add(strip);
     tw.position.set(0, 0, tz);
@@ -2935,8 +3059,8 @@ function buildZone4Singapore(scene) {
   const eastLip = new THREE.Mesh(new THREE.BoxGeometry(.72, .42, 22.4), stdMat(0xeef2f6, .35, .18));
   eastLip.position.set(5.12, 25.38, 0); mbs.add(eastLip);
 
-  // SWIMMABLE RECESSED 57F ROOFTOP INFINITY POOL (Crystal Turquoise Resort Water + Entry Steps + Spillover Rim!)
-  const poolTileMat = stdMat(0x1db4d8, .32, .12, { emissive: 0x0c5e80, emissiveIntensity: .56 });
+  // SWIMMABLE RECESSED 57F ROOFTOP INFINITY POOL (Ceramic Mosaic Tiles + Entry Steps + Spillover Waterfall + Floating Rings!)
+  const poolTileMat = stdMat(0xffffff, .30, .14, { map: makePoolTileTex(), emissive: 0x0c5e80, emissiveIntensity: .46 });
   const poolFloor = new THREE.Mesh(new THREE.BoxGeometry(5.32, .14, 22.4), poolTileMat);
   poolFloor.position.set(2.1, 24.22, 0); mbs.add(poolFloor);
   const poolInnerW = new THREE.Mesh(new THREE.BoxGeometry(.14, 1.38, 22.4), poolTileMat);
@@ -2947,8 +3071,7 @@ function buildZone4Singapore(scene) {
     const endW = new THREE.Mesh(new THREE.BoxGeometry(5.32, 1.38, .14), poolTileMat);
     endW.position.set(2.1, 24.92, pz); mbs.add(endW);
   }
-  // Real Underwater Poolside Entry Steps along western edge!
-  const stepMat = stdMat(0x6adcf2, .35, .1);
+  const stepMat = stdMat(0x7ae2f6, .32, .1);
   for (let st = 0; st < 3; st++) {
     const step = new THREE.Mesh(new THREE.BoxGeometry(.42, .22, 4.4), stepMat);
     step.position.set(-.25 + st * .36, 25.32 - st * .36, 0); mbs.add(step);
@@ -2971,13 +3094,28 @@ function buildZone4Singapore(scene) {
         vec3 base = mix(vec3(0.14, 0.72, 0.92), vec3(0.32, 0.89, 0.98), vUv.x * 0.65 + 0.35);
         vec3 sunset = vec3(1.0, 0.84, 0.58) * pow(caust, 3.0) * 0.42;
         vec3 rimGlow = vec3(0.82, 0.98, 1.0) * smoothstep(0.86, 1.0, vUv.x) * 0.34;
-        gl_FragColor = vec4(base + sunset + rimGlow + vec3(0.12) * caust, 0.82);
+        gl_FragColor = vec4(base + sunset + rimGlow + vec3(0.12) * caust, 0.76);
       }`
   });
   const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(5.26, 22.36).rotateX(-Math.PI / 2), poolWaterMat);
   poolWater.position.set(2.1, 25.65, 0); mbs.add(poolWater);
   const infEdge = new THREE.Mesh(new THREE.BoxGeometry(.16, .22, 22.6), new THREE.MeshBasicMaterial({ color: 0xc8f8ff }));
   infEdge.position.set(4.78, 25.62, 0); mbs.add(infEdge);
+  // Shimmering Infinity Waterfall Spillover Sheet along eastern rim!
+  const infCascade = new THREE.Mesh(
+    new THREE.PlaneGeometry(22.3, .72),
+    new THREE.MeshBasicMaterial({ color: 0xaef4ff, transparent: true, opacity: .45, side: THREE.DoubleSide })
+  );
+  infCascade.rotation.y = Math.PI / 2; infCascade.position.set(4.88, 25.24, 0); mbs.add(infCascade);
+  // Two Adorable Gently Bobbing Pastel Inflatable Pool Float Rings in North/South Pool Corners!
+  WORLD3D.poolFloats = [];
+  for (const [fx, fz, fHex] of [[2.8, -7.8, 0xff9eb2], [2.4, 7.6, 0xffe27a]]) {
+    const fl = new THREE.Mesh(new THREE.TorusGeometry(.52, .18, 10, 22), stdMat(fHex, .35, .08));
+    fl.rotation.x = Math.PI / 2; fl.position.set(fx, 25.68, fz);
+    fl.userData = { baseY: 25.68, phase: fz };
+    mbs.add(fl);
+    WORLD3D.poolFloats.push(fl);
+  }
   const poolLight = new THREE.PointLight(0x7ae8ff, 1.5, 32);
   poolLight.position.set(2.1, 27.6, 0); mbs.add(poolLight);
   addGlowHalo(mbs, 2.1, 27.2, 0, 0x82eaff, 9.5, .40);
@@ -3026,7 +3164,29 @@ function buildZone4Singapore(scene) {
       mbs.add(fr);
     }
   }
-  // Sleek Pole-Mounted SkyBar Poolside Lanterns flanking the poolside lounge (zero floating, unobstructed center view!)
+  // Designer White-Curtain Resort Cabana Gazebo on North 57F Terrace + Observation Telescope on Cantilevered Ship Bow!
+  const cab = new THREE.Group();
+  const cabPostMat = stdMat(0x7a543c, .7);
+  const drapeMat = stdMat(0xfffaf2, .8, .02, { transparent: true, opacity: .82, side: THREE.DoubleSide });
+  for (const [cx, cz] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, 2.5, 8), cabPostMat);
+    p.position.set(cx, 1.25, cz); cab.add(p);
+    const dr = new THREE.Mesh(new THREE.PlaneGeometry(.45, 2.2), drapeMat);
+    dr.position.set(cx * .92, 1.15, cz * .92); dr.rotation.y = Math.atan2(cx, cz); cab.add(dr);
+  }
+  const cabRoof = new THREE.Mesh(new THREE.ConeGeometry(2.1, .65, 4), drapeMat);
+  cabRoof.rotation.y = Math.PI / 4; cabRoof.position.y = 2.82; cab.add(cabRoof);
+  cab.position.set(-.6, 25.6, -14.2); mbs.add(cab);
+
+  // Brass Sunset Viewing Telescope right at the Ship Bow Overlook (z = 25.2 -> world z = 43.2)!
+  const bowScope = new THREE.Group();
+  const bStand = new THREE.Mesh(new THREE.CylinderGeometry(.06, .12, 1.35, 8), stdMat(0x3a3248, .5, .4));
+  bStand.position.y = .68; bowScope.add(bStand);
+  const bTube = new THREE.Mesh(new THREE.CylinderGeometry(.08, .055, .92, 10), stdMat(0xecc05c, .32, .58));
+  bTube.rotation.x = Math.PI / 2 - .18; bTube.position.set(0, 1.42, .12); bowScope.add(bTube);
+  bowScope.position.set(1.3, 25.6, 25.2); mbs.add(bowScope);
+
+  // Sleek Pole-Mounted SkyBar Poolside Lanterns flanking the poolside lounge!
   const postMat = stdMat(0x3a2c2e, .55, .45);
   for (const lz of [-6.8, 6.8]) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, 2.0, 8), postMat);
@@ -3035,21 +3195,27 @@ function buildZone4Singapore(scene) {
     lan.position.set(-2.9, 27.65, lz); mbs.add(lan);
   }
 
-  // Sculptural 10-Petal White Lotus ArtScience Museum in a Reflective Turquoise Lily-Pad Pond!
-  const lotusPond = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.2, 2.2, 24), stdMat(0x2eb6d2, .22, .15, { emissive: 0x0c5068, emissiveIntensity: .45 }));
+  // Sculptural 10-Petal White Lotus ArtScience Museum (with Glowing Petal Skylights & Pond Footbridge!)
+  const lotusPond = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.2, 2.2, 28), stdMat(0x2eb6d2, .22, .15, { emissive: 0x0c5068, emissiveIntensity: .45 }));
   lotusPond.position.set(11, .95, -16); mbs.add(lotusPond);
   const pondRim = new THREE.Mesh(new THREE.TorusGeometry(6.9, .24, 8, 28), marblePromMat);
   pondRim.rotation.x = Math.PI / 2; pondRim.position.set(11, 2.08, -16); mbs.add(pondRim);
-  const lotusMat = stdMat(0xfaf5ee, .30, .14, { emissive: 0x68547a, emissiveIntensity: .30 });
+  const lotusBridge = new THREE.Mesh(new THREE.BoxGeometry(4.2, .22, 1.9), deckWoodMat);
+  lotusBridge.position.set(6.0, 2.18, -16); mbs.add(lotusBridge);
+  const lotusMat = stdMat(0xfaf5ee, .28, .16, { emissive: 0x68547a, emissiveIntensity: .28 });
+  const skylightMat = new THREE.MeshBasicMaterial({ color: 0xffeeb4 });
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
-    const tall = (i % 2 === 0) ? 9.0 : 7.0;
-    const petal = new THREE.Mesh(new THREE.ConeGeometry(1.9, tall, 10), lotusMat);
-    petal.scale.set(1, 1, .68);
-    petal.position.set(11 + Math.cos(a) * 2.75, 1.9 + tall * .42, -16 + Math.sin(a) * 2.75);
-    petal.rotation.z = -Math.cos(a) * .46; petal.rotation.x = Math.sin(a) * .46;
-    mbs.add(petal);
-    // Floating green lily pads & tiny pink lotus buds around the reflective moat!
+    const tall = (i % 2 === 0) ? 9.2 : 7.2;
+    const pGrp = new THREE.Group();
+    const petal = new THREE.Mesh(new THREE.CylinderGeometry(.52, 1.65, tall, 8), lotusMat);
+    petal.scale.set(1, 1, .48); petal.position.y = tall * .48; pGrp.add(petal);
+    const skyWin = new THREE.Mesh(new THREE.CircleGeometry(.46, 8), skylightMat);
+    skyWin.rotation.x = -Math.PI / 2; skyWin.position.y = tall * .96 + .03; pGrp.add(skyWin);
+    pGrp.position.set(11 + Math.cos(a) * 1.9, 1.8, -16 + Math.sin(a) * 1.9);
+    pGrp.rotation.order = 'YXZ';
+    pGrp.rotation.set(.54, Math.PI / 2 - a, 0);
+    mbs.add(pGrp);
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .04, 12), stdMat(0x3a9a62, .75));
     pad.position.set(11 + Math.cos(a + .3) * 5.4, 2.08, -16 + Math.sin(a + .3) * 5.4); mbs.add(pad);
     if (i % 2 === 0) {
@@ -3061,12 +3227,13 @@ function buildZone4Singapore(scene) {
   scene.add(mbs);
   addCylCollider(-127, 2, 4.6, 10, { climbable: true });
 
-  // ==================== 2. ARCHITECTURAL DNA HELIX BRIDGE (双螺旋桥 — Aligned with Open Plaza at z = 22.5!) ====================
+  // ==================== 2. ARCHITECTURAL DNA HELIX BRIDGE + GLOWING DNA BASE-PAIR LED NODES ====================
   const helixGrp = new THREE.Group();
   const hDeck = new THREE.Mesh(new THREE.BoxGeometry(33.2, .36, 4.5), stdMat(0x525874, .62, .30));
   hDeck.position.set(-115.0, 1.98, 22.5); hDeck.receiveShadow = true; helixGrp.add(hDeck);
   const cyanNeon = new THREE.MeshBasicMaterial({ color: 0x74f2ff });
   const pinkNeon = new THREE.MeshBasicMaterial({ color: 0xff88d2 });
+  const goldLed = new THREE.MeshBasicMaterial({ color: 0xffe494 });
   const steelTubeMat = stdMat(0xdce6f4, .28, .65);
   for (let strand = 0; strand < 2; strand++) {
     const pts = [];
@@ -3078,21 +3245,24 @@ function buildZone4Singapore(scene) {
     }
     const curve = new THREE.CatmullRomCurve3(pts);
     helixGrp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 54, .11, 7, false), strand ? pinkNeon : cyanNeon));
-    // Secondary outer brushed-steel DNA backbone rail!
     const outerPts = pts.map(p => new THREE.Vector3(p.x, p.y + .22, p.z + (p.z > 22.5 ? .16 : -.16)));
     helixGrp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outerPts), 44, .055, 6, false), steelTubeMat));
   }
-  // 16 Radial Stainless-Steel Connecting Rings + 3 Curved Glass Rain-Canopy Pods + 3 Semicircular Viewing Bays!
   const canopyMat = new THREE.MeshStandardMaterial({ color: 0xc2f2ff, transparent: true, opacity: .28, roughness: .15, metalness: .3, side: THREE.DoubleSide });
   for (let i = 0; i < 16; i++) {
     const hx = -130.0 + i * 2.0;
     const ring = new THREE.Mesh(new THREE.TorusGeometry(2.15, .045, 6, 18, Math.PI * 1.25), steelTubeMat);
     ring.rotation.y = Math.PI / 2; ring.rotation.z = -.12 * Math.PI;
     ring.position.set(hx, 3.65, 22.5); helixGrp.add(ring);
+    // Glowing Singapore DNA Base-Pair LED nodes ("C / G / A / T") along the upper arch!
+    const ledNode = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), i % 3 === 0 ? goldLed : (i % 2 ? cyanNeon : pinkNeon));
+    ledNode.position.set(hx, 5.58, 22.5 + Math.sin(i * 1.1) * .9); helixGrp.add(ledNode);
   }
   for (const vx of [-124, -115, -106]) {
     const bay = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .34, 14, 1, false, 0, Math.PI), stdMat(0x646a88, .6, .28));
     bay.position.set(vx, 1.98, 24.7); bay.rotation.y = Math.PI / 2; helixGrp.add(bay);
+    const bayRail = new THREE.Mesh(new THREE.TorusGeometry(2.05, .05, 6, 16, Math.PI), cyanNeon);
+    bayRail.rotation.x = Math.PI / 2; bayRail.position.set(vx, 2.62, 24.7); helixGrp.add(bayRail);
     const pod = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.35, 4.2, 12, 1, true, 0, Math.PI), canopyMat);
     pod.rotation.z = Math.PI / 2; pod.position.set(vx, 3.85, 22.5); helixGrp.add(pod);
     addGlowHalo(helixGrp, vx, 5.4, 22.5, vx === -115 ? 0xff88d2 : 0x74f2ff, 3.8, .46);
@@ -3167,61 +3337,84 @@ function buildZone4Singapore(scene) {
   WORLD3D.flyerWheel = wheelPivot;
   addCylCollider(-108, -14, 5.2, flyerY + 28);
 
-  // ==================== 4. SCULPTED MERLION FOUNTAIN PARK + BABY MERLION (鱼尾狮喷泉公园) ====================
-  const merlJetty = new THREE.Mesh(new THREE.BoxGeometry(15.2, 2.2, 12.4), stdMat(0xd9c2a6, .84, .04, { map: makePaintedTerrainTex() }));
+  // ==================== 4. HAND-CARVED SCALE-TEXTURED MERLION FOUNTAIN PARK + BABY MERLION ====================
+  const merlJetty = new THREE.Mesh(new THREE.BoxGeometry(15.2, 2.2, 12.4), marblePromMat);
   merlJetty.position.set(-108.5, .55, 44.5); merlJetty.receiveShadow = true; scene.add(merlJetty);
-  // Tiered Waterfront Amphitheater Seating Steps overlooking Marina Bay!
   for (let s = 0; s < 3; s++) {
     const step = new THREE.Mesh(new THREE.BoxGeometry(1.1, .34, 8.6), marblePromMat);
     step.position.set(-101.6 - s * .75, 1.75 + s * .24, 44.5); scene.add(step);
   }
-  const jettyTrimMat = stdMat(0xe8bc6c, .42, .35);
+  const jettyTrimMat = stdMat(0xe8bc6c, .40, .42);
   for (const [rx, rz, rw, rd] of [[-115.9, 44.5, .18, 12.2], [-108.5, 50.5, 15.0, .18], [-108.5, 38.5, 15.0, .18]]) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(rw, .14, rd), jettyTrimMat);
     bar.position.set(rx, 2.22, rz); scene.add(bar);
   }
+  // Bougainvillea tropical flower planter boxes framing Merlion Park!
+  for (const fz of [39.6, 49.4]) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(2.6, .48, .88), stdMat(0x6e5c52, .8));
+    box.position.set(-108.5, 1.88, fz); scene.add(box);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(.55, 10, 8), stdMat(0x2f824e, .78));
+    bush.scale.set(2.1, .68, .85); bush.position.set(-108.5, 2.28, fz); scene.add(bush);
+    for (let fl = -1; fl <= 1; fl++) {
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 6), stdMat(0xe85a94, .65));
+      bl.position.set(-108.5 + fl * .75, 2.52, fz); scene.add(bl);
+    }
+  }
 
+  const merlScaleMat = stdMat(0xffffff, .44, .08, { map: makeMerlionScaleTex(), emissive: 0x3b3446, emissiveIntensity: .08 });
   function buildMerlionStatue(scale = 1, withJet = true) {
     const mg = new THREE.Group();
-    const marble = stdMat(0xf5ede2, .48, .08, { emissive: 0x3b3446, emissiveIntensity: .08 });
-    const maneMarble = stdMat(0xe7dac8, .54, .06, { emissive: 0x322b3d, emissiveIntensity: .08 });
-    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 2.02, 1.2, 16), stdMat(0x9a8f86, .82));
-    ped.position.y = .6; mg.add(ped);
-    const pedWave = new THREE.Mesh(new THREE.TorusGeometry(1.56, .22, 8, 24), stdMat(0x4bc2e0, .30, .12));
-    pedWave.rotation.x = Math.PI / 2; pedWave.position.y = 1.22; mg.add(pedWave);
+    const marble = stdMat(0xf5ede2, .44, .08, { emissive: 0x3b3446, emissiveIntensity: .08 });
+    const maneMarble = stdMat(0xe7dac8, .50, .06, { emissive: 0x322b3d, emissiveIntensity: .08 });
+    // Two-tier Illuminated Turquoise Marble Fountain Basin!
+    const basinOuter = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.35, .75, 20), stdMat(0x9a8f86, .78));
+    basinOuter.position.y = .37; mg.add(basinOuter);
+    const basinWater = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 1.92, .12, 20), new THREE.MeshBasicMaterial({ color: 0x52d6f0 }));
+    basinWater.position.y = .76; mg.add(basinWater);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.55, .95, 18), stdMat(0xb6aaa0, .75));
+    ped.position.y = .85; mg.add(ped);
+    const pedWave = new THREE.Mesh(new THREE.TorusGeometry(1.30, .18, 8, 24), stdMat(0x5ad4ec, .28, .12));
+    pedWave.rotation.x = Math.PI / 2; pedWave.position.y = 1.32; mg.add(pedWave);
+    // Smooth Sculpted Carved-Scale Sinuous Merlion Body (ZERO caterpillar rings!)
     const tailCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 1.15, -.95), new THREE.Vector3(0, 1.85, -.2), new THREE.Vector3(0, 3.05, .12), new THREE.Vector3(0, 4.35, .34)
+      new THREE.Vector3(0, 1.25, -1.05), new THREE.Vector3(0, 1.95, -.22), new THREE.Vector3(0, 3.15, .14), new THREE.Vector3(0, 4.35, .36)
     ]);
-    const tailMesh = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 18, .68, 14, false), marble);
+    const tailMesh = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 22, .66, 16, false), merlScaleMat);
     tailMesh.castShadow = true; mg.add(tailMesh);
-    // Carved scale bands along the curved mermaid body!
-    for (let sc = 0; sc < 5; sc++) {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(.64, .07, 6, 14), maneMarble);
-      band.rotation.x = Math.PI / 2 + .22; band.position.set(0, 1.7 + sc * .46, -.28 + sc * .12); mg.add(band);
+    // Sculpted proud arched chest & carved double-fluke mermaid tail fin!
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(.72, 16, 12), merlScaleMat);
+    chest.scale.set(.94, 1.15, 1.05); chest.position.set(0, 3.72, .34); mg.add(chest);
+    for (const s of [-1, 1]) {
+      const fin = new THREE.Mesh(new THREE.ConeGeometry(.56, 1.32, 8), marble);
+      fin.scale.set(.68, 1, 1.1);
+      fin.position.set(s * .34, 1.52, -1.42); fin.rotation.set(-1.12, 0, -s * .38); mg.add(fin);
     }
-    const finL = new THREE.Mesh(new THREE.ConeGeometry(.58, 1.28, 7), marble);
-    finL.position.set(-.32, 1.4, -1.35); finL.rotation.set(-1.15, 0, .35); mg.add(finL);
-    const finR = new THREE.Mesh(new THREE.ConeGeometry(.58, 1.28, 7), marble);
-    finR.position.set(.32, 1.4, -1.35); finR.rotation.set(-1.15, 0, -.35); mg.add(finR);
-    const lHead = new THREE.Mesh(new THREE.SphereGeometry(.76, 18, 14), marble);
-    lHead.position.set(0, 4.78, .44); mg.add(lHead);
-    for (let m = 0; m < 14; m++) {
-      const a = (m / 14) * Math.PI * 2;
-      const tuft = new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8), maneMarble);
-      tuft.scale.set(1.05, 1.05, 1.28);
-      tuft.position.set(Math.cos(a) * .68, 4.78 + Math.sin(a) * .68, .15);
+    // Sculpted Noble Lion Head + Layered Swirling Mane Waves + Ears + Gilded Fountain Spout!
+    const lHead = new THREE.Mesh(new THREE.SphereGeometry(.74, 18, 14), marble);
+    lHead.position.set(0, 4.78, .46); mg.add(lHead);
+    for (let m = 0; m < 16; m++) {
+      const a = (m / 16) * Math.PI * 2;
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(.30, 10, 8), maneMarble);
+      tuft.scale.set(1.0, 1.12, 1.34);
+      tuft.position.set(Math.cos(a) * .66, 4.78 + Math.sin(a) * .68, .18);
       mg.add(tuft);
     }
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(.5, .44, .58), marble);
+    for (const ex of [-.42, .42]) {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), marble);
+      ear.position.set(ex, 5.42, .36); mg.add(ear);
+    }
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(.48, .44, .56), marble);
     snout.position.set(0, 4.62, 1.04); mg.add(snout);
+    const spoutRim = new THREE.Mesh(new THREE.TorusGeometry(.14, .04, 6, 12), jettyTrimMat);
+    spoutRim.position.set(0, 4.54, 1.34); mg.add(spoutRim);
     const darkEyeMat = stdMat(0x2d2838, .4);
     for (const ex of [-.24, .24]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), darkEyeMat);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 6), darkEyeMat);
       eye.position.set(ex, 4.94, 1.06); mg.add(eye);
     }
     if (withJet) {
       const jetCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 4.56, 1.32), new THREE.Vector3(0, 4.92, 3.8),
+        new THREE.Vector3(0, 4.54, 1.36), new THREE.Vector3(0, 4.92, 3.8),
         new THREE.Vector3(0, 3.35, 6.6), new THREE.Vector3(0, -1.55, 9.2)
       ]);
       const jetMat = new THREE.MeshBasicMaterial({ color: 0xbef4ff, transparent: true, opacity: .82 });
@@ -3248,9 +3441,8 @@ function buildZone4Singapore(scene) {
   const merl = buildMerlionStatue(1.0, true);
   merl.position.set(-113.8, 1.65, 42.2); merl.rotation.y = -Math.PI * .48;
   scene.add(merl);
-  addCylCollider(-113.8, 42.2, 1.85, 7.5);
-  // Iconic Singapore Baby Merlion Cub on the rear park terrace!
-  const babyMerl = buildMerlionStatue(.40, false);
+  addCylCollider(-113.8, 42.2, 2.0, 7.5);
+  const babyMerl = buildMerlionStatue(.38, false);
   babyMerl.position.set(-105.0, 1.65, 48.2); babyMerl.rotation.y = Math.PI * .82;
   scene.add(babyMerl);
 
@@ -3339,6 +3531,26 @@ function buildZone4Singapore(scene) {
     t.position.set(cx, ch * .5 - .8, cz); scene.add(t);
     const crown = new THREE.Mesh(new THREE.BoxGeometry(cw + .2, .25, cw * .85 + .2), ringMat);
     crown.position.set(cx, ch - .8, cz); scene.add(crown);
+  }
+
+  // Graceful Soaring White 3D Coastal Seabirds Circling High Over Marina Bay & Shenzhen Bay!
+  WORLD3D.seagulls = [];
+  const birdMat = new THREE.MeshBasicMaterial({ color: 0xfffaf4, side: THREE.DoubleSide });
+  const birdCenters = [[-116, 28, 26, 22], [-86, 24, 16, 18], [0, 22, 42, 24]];
+  for (let i = 0; i < 9; i++) {
+    const bc = birdCenters[i % birdCenters.length];
+    const bird = new THREE.Group();
+    const wings = [];
+    for (const s of [-1, 1]) {
+      const wg = new THREE.PlaneGeometry(.95, .28);
+      wg.translate(s * .48, 0, 0);
+      const wm = new THREE.Mesh(wg, birdMat);
+      wm.rotation.x = Math.PI / 2;
+      bird.add(wm); wings.push(wm);
+    }
+    bird.userData = { cx: bc[0], cy: bc[1] + (i % 3) * 3.5, cz: bc[2], r: bc[3] + (i % 2) * 6, phase: i * 1.15, spd: .26 + (i % 3) * .05, wings };
+    scene.add(bird);
+    WORLD3D.seagulls.push(bird);
   }
 
   const pier = new THREE.Mesh(new THREE.BoxGeometry(16, .42, 7.4), stdMat(0x7c5338, .88));
@@ -3681,11 +3893,34 @@ function getAnimeGradientTex() {
 }
 
 function toonMat(color, extra = {}) {
-  return new THREE.MeshToonMaterial(Object.assign({
+  const rimStrength = extra.rimStrength !== undefined ? extra.rimStrength : 0.24;
+  const rimColor = extra.rimColor || 0xffe4b8;
+  const cleanExtra = Object.assign({}, extra);
+  delete cleanExtra.rimStrength;
+  delete cleanExtra.rimColor;
+  const mat = new THREE.MeshToonMaterial(Object.assign({
     color,
     gradientMap: getAnimeGradientTex(),
-    emissive: new THREE.Color(color).multiplyScalar(0.095)
-  }, extra));
+    emissive: new THREE.Color(color).multiplyScalar(0.088)
+  }, cleanExtra));
+  // Inject authentic Genshin Impact warm sunset Fresnel rim-lighting right into MeshToonMaterial!
+  if (rimStrength > 0) {
+    const rc = new THREE.Color(rimColor);
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `
+        vec3 _nRim = normalize(normal);
+        vec3 _vRim = normalize(vViewPosition);
+        float _fres = pow(1.0 - max(dot(_nRim, _vRim), 0.0), 2.8);
+        gl_FragColor.rgb += vec3(${rc.r.toFixed(3)}, ${rc.g.toFixed(3)}, ${rc.b.toFixed(3)}) * _fres * ${rimStrength.toFixed(3)};
+        #include <dithering_fragment>
+        `
+      );
+    };
+    mat.customProgramCacheKey = () => 'genshinRim_' + rimStrength.toFixed(2) + '_' + rimColor;
+  }
+  return mat;
 }
 
 // Whisper-fine colored inverted-hull anime ink contour (subtle figurine-grade precision!)
@@ -4164,6 +4399,145 @@ function makeOutfitTex(who, mode) {
   return tex;
 }
 
+/* ==================== 512x512 WOVEN PLEATED SKIRT, TAILCOAT, PANTS & BOOT TEXTURES ==================== */
+const lowerTexCache = {};
+function makeLowerFabricTex(who, mode) {
+  const key = who + '_low_' + mode;
+  if (lowerTexCache[key]) return lowerTexCache[key];
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+
+  if (who === 'girl') {
+    if (mode === 'classic') {
+      // Soft milk-tea rose pleated tartan skirt with gold embroidery border!
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#c88868'); g.addColorStop(.72, '#d49a7c'); g.addColorStop(1, '#ba7658');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+      // Fine pleated light/shadow ribs + woven check threads
+      for (let x = 0; x < 512; x += 36.5) {
+        ctx.fillStyle = 'rgba(72,34,30,.14)'; ctx.fillRect(x, 0, 12, 512);
+        ctx.fillStyle = 'rgba(255,244,228,.12)'; ctx.fillRect(x + 18, 0, 8, 512);
+      }
+      for (let y = 60; y < 440; y += 68) {
+        ctx.fillStyle = 'rgba(255,244,228,.16)'; ctx.fillRect(0, y, 512, 4);
+        ctx.fillStyle = 'rgba(148,54,74,.20)'; ctx.fillRect(0, y + 10, 512, 3);
+      }
+      // Intricate gold diamond filigree embroidery band along skirt hem!
+      ctx.fillStyle = 'rgba(130,52,68,.55)'; ctx.fillRect(0, 428, 512, 44);
+      ctx.strokeStyle = '#f8d274'; ctx.lineWidth = 4;
+      ctx.strokeRect(0, 430, 512, 40);
+      ctx.fillStyle = '#ffebb0';
+      for (let x = 16; x < 512; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 438); ctx.lineTo(x + 9, 450); ctx.lineTo(x, 462); ctx.lineTo(x - 9, 450); ctx.closePath(); ctx.fill();
+      }
+    } else if (mode === 'winter') {
+      // Rich burgundy tartan wool winter skirt!
+      ctx.fillStyle = '#73323a'; ctx.fillRect(0, 0, 512, 512);
+      for (let x = 0; x < 512; x += 42) {
+        ctx.fillStyle = 'rgba(38,14,18,.26)'; ctx.fillRect(x, 0, 12, 512);
+        ctx.fillStyle = 'rgba(244,204,124,.28)'; ctx.fillRect(x + 22, 0, 4, 512);
+      }
+      for (let y = 40; y < 470; y += 64) {
+        ctx.fillStyle = 'rgba(38,14,18,.22)'; ctx.fillRect(0, y, 512, 10);
+        ctx.fillStyle = 'rgba(255,244,226,.24)'; ctx.fillRect(0, y + 24, 512, 4);
+      }
+    } else {
+      // Singapore sunlit honey-butter daisy sundress skirt with eyelet lace hem!
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#fae082'); g.addColorStop(.78, '#f6d068'); g.addColorStop(1, '#ecc054');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+      for (let x = 0; x < 512; x += 36.5) {
+        ctx.fillStyle = 'rgba(182,126,34,.11)'; ctx.fillRect(x, 0, 11, 512);
+        ctx.fillStyle = 'rgba(255,254,242,.20)'; ctx.fillRect(x + 18, 0, 8, 512);
+      }
+      // Hand-painted tiny white daisies scattered across the summer skirt!
+      for (let i = 0; i < 42; i++) {
+        const dx = (i * 97 + 22) % 490 + 10, dy = (i * 61 + 40) % 360 + 40;
+        ctx.fillStyle = 'rgba(255,253,245,.82)';
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(dx + Math.cos(a) * 5.5, dy + Math.sin(a) * 5.5, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#f2b642'; ctx.beginPath(); ctx.arc(dx, dy, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      // Delicate eyelet lace hem band
+      ctx.fillStyle = 'rgba(255,252,242,.68)'; ctx.fillRect(0, 444, 512, 26);
+      ctx.fillStyle = '#f2c458';
+      for (let x = 12; x < 512; x += 24) { ctx.beginPath(); ctx.arc(x, 457, 4.5, 0, Math.PI * 2); ctx.fill(); }
+    }
+  } else {
+    if (mode === 'classic') {
+      // Deep midnight-sapphire Genshin Traveler coat tails with gold filigree border & pleats!
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#1f3360'); g.addColorStop(1, '#142244');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+      for (let x = 0; x < 512; x += 48) {
+        ctx.fillStyle = 'rgba(8,14,32,.22)'; ctx.fillRect(x, 0, 12, 512);
+      }
+      ctx.strokeStyle = '#f2c45a'; ctx.lineWidth = 6;
+      ctx.strokeRect(0, 434, 512, 46);
+      ctx.fillStyle = '#fae08c';
+      for (let x = 24; x < 512; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 444); ctx.lineTo(x + 11, 457); ctx.lineTo(x, 470); ctx.lineTo(x - 11, 457); ctx.closePath(); ctx.fill();
+      }
+    } else if (mode === 'winter') {
+      ctx.fillStyle = '#f0e7da'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#cbbda8'; ctx.lineWidth = 5;
+      for (let y = 84; y < 480; y += 84) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
+      ctx.fillStyle = '#b42c34'; ctx.fillRect(0, 436, 512, 22);
+    } else {
+      ctx.fillStyle = '#3f526d'; ctx.fillRect(0, 0, 512, 512);
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  lowerTexCache[key] = tex;
+  return tex;
+}
+
+const legTexCache = {};
+function makeLegFabricTex(baseHex, accentHex, seamHex) {
+  const key = baseHex + accentHex;
+  if (legTexCache[key]) return legTexCache[key];
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+  // Subtle twill weave & tailored center trouser crease shading!
+  for (let y = 0; y < 256; y += 6) {
+    ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fillRect(0, y, 256, 2);
+  }
+  ctx.fillStyle = accentHex; ctx.fillRect(118, 0, 20, 256);
+  ctx.strokeStyle = seamHex; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(64, 0); ctx.lineTo(64, 256); ctx.moveTo(192, 0); ctx.lineTo(192, 256); ctx.stroke();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  legTexCache[key] = tex;
+  return tex;
+}
+
+let bootLaceTexCache = null;
+function getBootLaceTex() {
+  if (bootLaceTexCache) return bootLaceTexCache;
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
+  // Subtle stitched leather panels & front crisscross golden lace eyelets along u = 0.5!
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(102, 16, 52, 224);
+  ctx.strokeStyle = '#f2cc74'; ctx.lineWidth = 4;
+  for (let y = 40; y < 210; y += 34) {
+    ctx.beginPath(); ctx.moveTo(110, y); ctx.lineTo(146, y + 24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(146, y); ctx.lineTo(110, y + 24); ctx.stroke();
+    ctx.fillStyle = '#ffe59c';
+    ctx.beginPath(); ctx.arc(108, y, 4, 0, Math.PI * 2); ctx.arc(148, y, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  bootLaceTexCache = new THREE.CanvasTexture(cv);
+  bootLaceTexCache.encoding = THREE.sRGBEncoding;
+  return bootLaceTexCache;
+}
+
 /* ==================== SCULPTED CURVED-SPLINE 3D ANIME HAIR RIBBON BUILDER ==================== */
 function makeCurvedHairLock(ctrlPts, wRoot, wMid, wTip, thick, mat, outlineHex = 0x3b1f20, outlineThick = 0.0024) {
   const curve = new THREE.CatmullRomCurve3(ctrlPts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
@@ -4272,6 +4646,11 @@ function buildGenshinHair(isHer) {
     const wMid = isAccent ? .024 : (idx < 2 ? .046 : .042);
     g.add(makeCurvedHairLock(pts, wMid * .82, wMid, .005, .013, hairMat, outlineHex, 0.0020));
   });
+  // Delicate extra wispy forehead baby-hair micro-strands framing eyebrows naturally!
+  for (const s of [-1, 1]) {
+    const wisp = [[s * .038, .222, .128], [s * .080, .165, .212], [s * .096, .085, .222], [s * .088, .018, .210]];
+    g.add(makeCurvedHairLock(wisp, .012, .015, .003, .007, hairMat, outlineHex, 0.0014));
+  }
 
   // Subtle delicate anime hair parting tuft (lightweight, never bulky!)
   const ahogePts = isHer
@@ -4593,7 +4972,8 @@ function createAnimeCharacter(isHer) {
   }
   torsoPivot.add(collarGroup);
 
-  // Haoxiang's Sculpted 3D Summer Open-Shirt Collar + Hooked Sunglasses!
+  // Haoxiang's Sculpted 3D Summer Open-Shirt Collar Flaps + Hooked Sunglasses + Vintage Film Travel Camera!
+  // Lin Mr.'s Sculpted 3D Summer Woven Crossbody Mini-Bag!
   const summerDetails = new THREE.Group();
   if (!isHer) {
     const shirtColMat = toonMat(0x52a6df, { side: THREE.DoubleSide });
@@ -4603,6 +4983,14 @@ function createAnimeCharacter(isHer) {
     );
     sCol.position.set(0, .57, -.005); sCol.rotation.y = Math.PI;
     summerDetails.add(sCol);
+    // Crisp open-collar triangular shirt lapel flaps
+    for (const s of [-1, 1]) {
+      const flap = new THREE.Mesh(new THREE.ConeGeometry(.045, .095, 4), shirtColMat);
+      flap.scale.set(1, 1, .28);
+      flap.position.set(s * .072, .53, .148);
+      flap.rotation.set(.18, s * .25, s * 2.55);
+      summerDetails.add(flap);
+    }
     const glMat = toonMat(0x1b1d2c, { emissive: 0x3c527a, emissiveIntensity: .38 });
     for (const gx of [-.034, .034]) {
       const lens = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 8), glMat);
@@ -4613,12 +5001,47 @@ function createAnimeCharacter(isHer) {
     }
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(.024, .007, .010), goldMat);
     bridge.position.set(0, .472, .207); summerDetails.add(bridge);
+
+    // Adorable Sculpted 3D Vintage Travel Film Camera on a Crossbody Leather Strap (ready to take photos of Lin Mr.!)
+    const strapMat = toonMat(0x4a2c20);
+    const camStrap = new THREE.Mesh(new THREE.TorusGeometry(.215, .008, 6, 28), strapMat);
+    camStrap.scale.set(.86, 1.38, .85);
+    camStrap.position.set(.01, .28, .01);
+    camStrap.rotation.set(.12, .18, -.52);
+    summerDetails.add(camStrap);
+    const camGrp = new THREE.Group();
+    const camBody = new THREE.Mesh(new THREE.BoxGeometry(.105, .072, .052), toonMat(0x28242c));
+    addOutline(camBody, 0.003, 0x141018);
+    camGrp.add(camBody);
+    const camTop = new THREE.Mesh(new THREE.BoxGeometry(.108, .022, .054), toonMat(0xe6ecf4));
+    camTop.position.y = .034; camGrp.add(camTop);
+    const camLens = new THREE.Mesh(new THREE.CylinderGeometry(.024, .026, .038, 12), toonMat(0x161822));
+    camLens.rotation.x = Math.PI / 2; camLens.position.set(.008, -.004, .032); camGrp.add(camLens);
+    const camRing = new THREE.Mesh(new THREE.TorusGeometry(.024, .004, 6, 14), goldMat);
+    camRing.position.set(.008, -.004, .050); camGrp.add(camRing);
+    camGrp.position.set(.11, .16, .165);
+    camGrp.rotation.set(.08, .28, -.16);
+    summerDetails.add(camGrp);
+  } else {
+    // Lin Mr.'s Adorable Woven Straw Summer Crossbody Mini-Bag with Pearl Clasp!
+    const bagStrap = new THREE.Mesh(new THREE.TorusGeometry(.202, .007, 6, 28), toonMat(0xd49a62));
+    bagStrap.scale.set(.82, 1.42, .84);
+    bagStrap.position.set(-.01, .26, .01);
+    bagStrap.rotation.set(.10, -.18, .52);
+    summerDetails.add(bagStrap);
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(.092, .082, .044), toonMat(0xffffff, { map: getStrawTex() }));
+    bag.position.set(-.155, .06, .09);
+    bag.rotation.set(0, -.45, .12);
+    addOutline(bag, 0.003, 0x5c3c20);
+    summerDetails.add(bag);
+    const bagPearl = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff8ec }));
+    bagPearl.position.set(-.168, .068, .112); summerDetails.add(bagPearl);
   }
   summerDetails.visible = false;
   torsoPivot.add(summerDetails);
 
-  // 3. Sculpted 3D Pleated Skirt / Open-Front Tailcoat + Scalloped Petticoat
-  const lowerMat = toonMat(isHer ? 0xc27e5c : 0x1c2f58, { side: THREE.DoubleSide });
+  // 3. Sculpted 3D Pleated Skirt / Open-Front Tailcoat with High-Res Woven Fabric Texture!
+  const lowerMat = toonMat(0xffffff, { map: makeLowerFabricTex(isHer ? 'girl' : 'boy', 'classic'), side: THREE.DoubleSide });
   const skirtMesh = new THREE.Mesh(buildPleatedSkirtGeo(isHer), lowerMat);
   skirtMesh.castShadow = true;
   addOutline(skirtMesh, 0.0046, outlineHex);
@@ -4770,6 +5193,12 @@ function createAnimeCharacter(isHer) {
     ear.rotation.y = s * .25;
     addOutline(ear, 0.0028, 0x522e2b);
     headPivot.add(ear);
+    // Dainty glowing pearl-drop earrings for Lin Mr.!
+    if (isHer) {
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff8ea }));
+      drop.position.set(s * .202, -.058, -.004);
+      headPivot.add(drop);
+    }
   }
 
   const hairRig = buildGenshinHair(isHer);
@@ -4934,10 +5363,10 @@ function createAnimeCharacter(isHer) {
     arms[1].elbow.add(heldDrink);
   }
 
-  // 9. Graceful Sculpted Long Legs + Dedicated Footwear Groups (Boots / Snow Boots / Sneakers & Sandals!)
-  const legUpperMat = toonMat(isHer ? 0x4a3438 : 0x1e2236);
-  const legLowerMat = toonMat(isHer ? 0x4a3438 : 0x1e2236);
-  const bootMat = toonMat(isHer ? 0x6b3a28 : 0x3b241d);
+  // 9. Graceful Sculpted Long Legs + Woven Fabric Pants/Tights + Laced Boots / Sneakers / Sandals!
+  const legUpperMat = toonMat(0xffffff, { map: makeLegFabricTex(isHer ? '#4a3438' : '#20263c', isHer ? '#583e42' : '#2c3450', 'rgba(0,0,0,.22)') });
+  const legLowerMat = legUpperMat;
+  const bootMat = toonMat(isHer ? 0x6b3a28 : 0x3b241d, { map: getBootLaceTex() });
   const soleMat = toonMat(0x221618);
 
   const thighPts = isHer
@@ -4978,6 +5407,7 @@ function createAnimeCharacter(isHer) {
     // Classic & Winter Tailored Boot Group
     const bGrp = new THREE.Group();
     const bShaft = new THREE.Mesh(bootShaftGeo, bootMat);
+    bShaft.rotation.y = Math.PI; // Lace-up front detail faces +Z!
     bShaft.castShadow = true;
     addOutline(bShaft, 0.0042, outlineHex);
     bGrp.add(bShaft);
@@ -5052,11 +5482,15 @@ function createAnimeCharacter(isHer) {
     scarfGroup.visible = m !== 'summer';
     winterFurGroup.visible = m === 'winter';
     collarGroup.visible = m === 'classic';
-    summerDetails.visible = !isHer && m === 'summer';
+    summerDetails.visible = m === 'summer';
     skirtMesh.visible = isHer || m !== 'summer';
     hemRing.visible = (isHer || m !== 'summer') && m !== 'winter';
     capePivot.visible = isHer || m !== 'summer';
     if (petticoat) petticoat.visible = m !== 'winter';
+
+    lowerMat.map = makeLowerFabricTex(isHer ? 'girl' : 'boy', m);
+    lowerMat.color.setHex(0xffffff);
+    lowerMat.needsUpdate = true;
 
     shortSleeves.forEach(s => { s.visible = m === 'summer'; });
     wristCuffs.forEach(c => { c.visible = m === 'classic'; });
@@ -5068,38 +5502,42 @@ function createAnimeCharacter(isHer) {
 
     if (isHer) {
       if (m === 'classic') {
-        lowerMat.color.setHex(0xc27e5c); capeMat.color.setHex(0xeb8ea6); beltMat.color.setHex(0x8b3e52);
+        capeMat.color.setHex(0xeb8ea6); beltMat.color.setHex(0x8b3e52);
         shoulderCapMat.color.setHex(0xeb8ea6); sleeveMat.color.setHex(0xeb8ea6); forearmMat.color.setHex(0xeb8ea6);
-        legUpperMat.color.setHex(0x4a3438); legLowerMat.color.setHex(0x4a3438); bootMat.color.setHex(0x6b3a28);
+        legUpperMat.map = makeLegFabricTex('#4c353a', '#5c4147', 'rgba(0,0,0,.18)'); legUpperMat.color.setHex(0xffffff); legUpperMat.needsUpdate = true;
+        bootMat.color.setHex(0x75422e);
         scarfMat.color.setHex(0xfff2dc);
         if (heldDrink) heldDrink.userData.cupMat.color.setHex(0xf4cf94);
       } else if (m === 'winter') {
-        lowerMat.color.setHex(0x6e3238); capeMat.color.setHex(0xd2894e); beltMat.color.setHex(0x522c1a);
+        capeMat.color.setHex(0xd2894e); beltMat.color.setHex(0x522c1a);
         shoulderCapMat.color.setHex(0xd2894e); sleeveMat.color.setHex(0xd2894e); forearmMat.color.setHex(0xd2894e);
-        legUpperMat.color.setHex(0x322428); legLowerMat.color.setHex(0x322428); bootMat.color.setHex(0xd6b88e);
+        legUpperMat.map = makeLegFabricTex('#332428', '#422f34', 'rgba(0,0,0,.22)'); legUpperMat.color.setHex(0xffffff); legUpperMat.needsUpdate = true;
+        bootMat.color.setHex(0xd6b88e);
         scarfMat.color.setHex(0xc42832);
         if (heldDrink) heldDrink.userData.cupMat.color.setHex(0xa85638);
       } else {
-        lowerMat.color.setHex(0xf6cf66); capeMat.color.setHex(0xe86a82); beltMat.color.setHex(0xe86a82);
+        capeMat.color.setHex(0xe86a82); beltMat.color.setHex(0xe86a82);
         shoulderCapMat.color.setHex(0xfce38c); sleeveMat.color.setHex(0xffe7d6); forearmMat.color.setHex(0xffe7d6);
-        legUpperMat.color.setHex(0xffe7d6); legLowerMat.color.setHex(0xffe7d6);
+        legUpperMat.map = null; legUpperMat.color.setHex(0xffe7d6); legUpperMat.needsUpdate = true;
         if (heldDrink) heldDrink.userData.cupMat.color.setHex(0xffc952);
       }
     } else {
       if (m === 'classic') {
-        lowerMat.color.setHex(0x1c2f58); capeMat.color.setHex(0x1c2f58); beltMat.color.setHex(0x3b221a);
+        capeMat.color.setHex(0x1c2f58); beltMat.color.setHex(0x3b221a);
         shoulderCapMat.color.setHex(0x1c2f58); sleeveMat.color.setHex(0x1c2f58); forearmMat.color.setHex(0x1c2f58);
-        legUpperMat.color.setHex(0x1e2236); legLowerMat.color.setHex(0x1e2236); bootMat.color.setHex(0x3b241d);
+        legUpperMat.map = makeLegFabricTex('#20263c', '#2d3552', 'rgba(0,0,0,.24)'); legUpperMat.color.setHex(0xffffff); legUpperMat.needsUpdate = true;
+        bootMat.color.setHex(0x462a20);
         scarfMat.color.setHex(0xc42832);
       } else if (m === 'winter') {
-        lowerMat.color.setHex(0xf0e7da); capeMat.color.setHex(0xf0e7da); beltMat.color.setHex(0x483026);
+        capeMat.color.setHex(0xf0e7da); beltMat.color.setHex(0x483026);
         shoulderCapMat.color.setHex(0xf0e7da); sleeveMat.color.setHex(0xf0e7da); forearmMat.color.setHex(0xf0e7da);
-        legUpperMat.color.setHex(0x2d3244); legLowerMat.color.setHex(0x2d3244); bootMat.color.setHex(0x5c3828);
+        legUpperMat.map = makeLegFabricTex('#2d3348', '#3a425c', 'rgba(0,0,0,.22)'); legUpperMat.color.setHex(0xffffff); legUpperMat.needsUpdate = true;
+        bootMat.color.setHex(0x5c3828);
         scarfMat.color.setHex(0xc42832);
       } else {
-        lowerMat.color.setHex(0x3f526d); capeMat.color.setHex(0x52a6df); beltMat.color.setHex(0x6e4e34);
+        capeMat.color.setHex(0x52a6df); beltMat.color.setHex(0x6e4e34);
         shoulderCapMat.color.setHex(0x52a6df); sleeveMat.color.setHex(0xffe7d6); forearmMat.color.setHex(0xffe7d6);
-        legUpperMat.color.setHex(0x3f526d); legLowerMat.color.setHex(0x3f526d);
+        legUpperMat.map = makeLegFabricTex('#415470', '#4f6484', 'rgba(18,28,46,.22)'); legUpperMat.color.setHex(0xffffff); legUpperMat.needsUpdate = true;
       }
     }
   }
@@ -6274,7 +6712,7 @@ function gameLoop(now) {
     WORLD3D.flyerWheel.rotation.z = tSec * .14;
     for (const pod of WORLD3D.flyerCapsules) pod.rotation.z = -WORLD3D.flyerWheel.rotation.z;
   }
-  // Animate Bobbing Illuminated Singapore River Bumboats!
+  // Animate Bobbing Illuminated Singapore River Bumboats, MBS Glass Elevator, 57F Pool Floats & Soaring Seabirds!
   if (WORLD3D.bumboats) {
     for (const bt of WORLD3D.bumboats) {
       const u = bt.userData;
@@ -6285,6 +6723,28 @@ function gameLoop(now) {
       const dz = Math.cos(a) * u.rz * u.speed;
       bt.position.set(nx, WATER_Y + Math.sin(tSec * 2.4 + u.phase) * .05, nz);
       bt.rotation.y = Math.atan2(dx, dz);
+    }
+  }
+  if (WORLD3D.mbsElevator) {
+    WORLD3D.mbsElevator.position.y = 13.0 + Math.sin(tSec * .42) * 9.2;
+  }
+  if (WORLD3D.poolFloats) {
+    for (const fl of WORLD3D.poolFloats) {
+      fl.position.y = fl.userData.baseY + Math.sin(tSec * 2.1 + fl.userData.phase) * .035;
+      fl.rotation.z = Math.sin(tSec * .9 + fl.userData.phase) * .25;
+    }
+  }
+  if (WORLD3D.seagulls) {
+    for (const b of WORLD3D.seagulls) {
+      const u = b.userData;
+      const a = u.phase + tSec * u.spd;
+      const nx = u.cx + Math.cos(a) * u.r;
+      const nz = u.cz + Math.sin(a) * u.r;
+      b.position.set(nx, u.cy + Math.sin(tSec * 1.4 + u.phase) * 1.2, nz);
+      b.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a));
+      const flap = Math.sin(tSec * 6.5 + u.phase * 2) * .42;
+      u.wings[0].rotation.y = flap;
+      u.wings[1].rotation.y = -flap;
     }
   }
   // Animate Sparkling Merlion Water-Arc Fountain Spray!
