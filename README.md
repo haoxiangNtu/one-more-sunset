@@ -20,6 +20,8 @@ A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-
   - Studio-illustrated transparent watercolor anime characters in true 3D space with soft grounded 3D shadows, automatic climate outfits (**Classic City Trench Coat**, **Northeast Fur-Hood Snow Parka & Earmuffs**, **Singapore Tropical Summer Linen & Straw Sunhat**), plus a hand-painted black cat companion (`Lv.2+`).
 - **Real-Life Redeemable Keepsake Vouchers & Stamped Ticket Generator**:
   - Redeem earned Starlight Coins and `50% / 100%` World Exploration milestones for 9 real-life keepsake vouchers (including selectable Sichuan/Dongbei/Singapore travel ticket and a custom blank wish voucher), each rendering a downloadable Retina vintage notched PNG ticket with serial number, seal, and copyable WeChat redemption code.
+- **Landscape-First Mobile RPG Experience (Native & Auto-Rotated)**:
+  - Automatically opens in crisp widescreen landscape on smartphones (even with iOS Safari / WeChat Portrait Lock enabled, with full 1:1 remapped touch joystick, 360° camera orbit & mini-game coordinates), transitions seamlessly on physical rotation, and includes a one-tap portrait/landscape toggle plus a compact Genshin-mobile landscape HUD with rotating circular minimap, 2-column modals, and widescreen Starry Finale.
 - **Replayable Mini-Games & Zero-Emoji Vector UI**:
   - Live 3D Sunset Sundial (moves the real 3D sun & sky dome), Coastal Fishing, Night-Market Dessert Rush, 00:54 Frosted Window, Rooftop Star Catcher, 24-stage Starry Finale, and bespoke fine-line SVG iconography throughout.
 
