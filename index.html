@@ -13019,15 +13019,15 @@ function createAnimeCharacter(isHer) {
           'https://cdn.jsdelivr.net/gh/haoxiangNtu/one-more-sunset@main/models/' + key + '.glb'
         ];
     const onFail = () => {
-      if (attempt < mirrors.length) {
-        setTimeout(() => loadHighPolyVrm(attempt + 1), 300 * (attempt + 1));
+      if (attempt < mirrors.length * 3) {
+        // Keep cycling through same-origin & global CDN mirrors so HTTP/HTTPS NEVER falls back to procedural model!
+        setTimeout(() => loadHighPolyVrm(attempt + 1), Math.min(2000, 300 * ((attempt % mirrors.length) + 1)));
       } else {
-        rig.visible = true;
         window.__vrmFailed = true;
         window.dispatchEvent(new Event('vrm-all-ready'));
       }
     };
-    const watchdog = setTimeout(() => doneOnce(false), 7500);
+    const watchdog = setTimeout(() => doneOnce(false), 10000);
 
     const emb = getEmbeddedModels();
     if (attempt === 0 && emb && emb.gz && emb[key] && hasGunzip) {
@@ -13037,7 +13037,7 @@ function createAnimeCharacter(isHer) {
     } else if (attempt === 0 && emb && !emb.gz && emb[key]) {
       loader.load(emb[key], g => doneOnce(true, g), undefined, () => doneOnce(false));
     } else {
-      const idx = Math.max(0, Math.min(attempt - (emb && emb[key] ? 1 : 0), mirrors.length - 1));
+      const idx = (attempt - (emb && emb[key] ? 1 : 0) + mirrors.length) % mirrors.length;
       const url = mirrors[idx];
       if (hasGunzip && url.endsWith('.bin')) {
         fetchCompressedModelBuffer(url)
@@ -14414,6 +14414,8 @@ function init3DEngine() {
   scene.fog = fog;
 
   camera = new THREE.PerspectiveCamera(52, viewW / viewH, 0.3, 950);
+  camera.position.set(player.x, player.y + 3.6, player.z + 9.2);
+  camera.lookAt(player.x + 0.85, player.y + 2.0, player.z);
 
   // Procedural Sunset Sky IBL Environment Map so glass, water & metallic landmarks catch warm rose-gold reflections!
   try {
@@ -15921,6 +15923,8 @@ function gameLoop(now) {
       // Once both CC0 models mount, silently pre-compile WebGL shaders once so opening the letter enters at locked 60fps!
       if ((window.__vrmLoadedCount || 0) >= 2 && !window.__gpuPrewarmed) {
         window.__gpuPrewarmed = true;
+        camera.position.set((player.x + partner.x) * 0.5, player.y + 3.5, player.z + 9.2);
+        camera.lookAt((player.x + partner.x) * 0.5, player.y + 2.0, player.z);
         boy3D.animate(0.016, now, 0, false, false, false, 0.24);
         girl3D.animate(0.016, now, 0, false, false, false, -0.26);
         try { renderer.compile(scene, camera); } catch {}
@@ -18898,6 +18902,11 @@ function enterWorld() {
   byId('ending').hidden = true;
   byId('gameHud').hidden = false;
   resize3D();
+  if (camera) {
+    const cx = (player.x + partner.x) * 0.5, cz = (player.z + partner.z) * 0.5, cy = player.y + 2.0;
+    camera.position.set(cx + Math.sin(camYaw) * Math.cos(camPitch) * camDist, cy + Math.sin(camPitch) * camDist, cz + Math.cos(camYaw) * Math.cos(camPitch) * camDist);
+    camera.lookAt(cx, cy, cz);
+  }
   const zIdx = getZoneAt(player.x, player.z);
   updateZoneUI(zIdx, true);
   refreshHud();
