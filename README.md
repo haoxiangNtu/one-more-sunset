@@ -1,6 +1,6 @@
 # One More Sunset · 晚霞纪行 3D
 
-A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-world RPG web experience uniting six sculpted 3D real-world destinations (visited memories and future travel wishlist cities) on one seamless 3D continent — featuring 360° third-person orbit camera, HD-2D hand-painted watercolor anime characters, custom Makoto Shinkai GLSL sunset sky & reflective ocean shaders, automatic regional climate outfits, swirling 3D wind currents & Sunset Wind Gliders, open-world puzzles, real-life redeemable keepsake vouchers, replayable mini-games, procedural Web Audio music, and `localStorage` persistence.
+A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-world RPG web experience uniting six sculpted 3D real-world destinations (visited memories and future travel wishlist cities) on one seamless 3D continent — featuring 360° third-person orbit camera, sculpted cel-shaded 3D Genshin-style anime characters, full 3D open-sea swimming, smooth building/object collisions, custom Makoto Shinkai GLSL sunset sky & reflective ocean shaders, climbable Northeast Changbai Snow Mountain & Songhua River Ice Fishing, automatic 3D regional climate outfits, swirling 3D wind currents & Sunset Wind Gliders, real-life redeemable keepsake vouchers, landscape-first mobile controls, procedural Web Audio music, and `localStorage` persistence.
 
 ## Live Website
 
@@ -12,12 +12,12 @@ A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-
 
 - **Seamless 360° 3D Six-Region Continent**:
   - **Visited Footprints**: Shenzhen Bay Sunset Promenade & Waterfront Gazebo, Yangshuo Guilin Karst Peaks & West Street Lanterns, Jiangmen ⇄ Shantou Highland Starry Lake & 3D Fireworks.
-  - **Future Travel Wishlist**: Sichuan Jinli Swept-Eave Teahouse, Bamboo Forest & Mount Gongga Peaks, Northeast China Xuexiang Snow Cottages & Harbin Ice-Lantern Pavilions, Singapore Marina Bay Sculpted Supertrees with Walkable OCBC Skyway, Marina Bay Sands & ArtScience Lotus Sunset.
-- **True 3D Genshin-Style Exploration (No Grind)**:
-  - **360° Third-Person Orbit Camera, 3D Gliding & Wind Currents**: Free camera drag & scroll zoom, WASD / 360° touch joystick, sprint dash with curved stamina ring, 10 swirling 3D updraft wind currents, and dual-wing **3D Sunset Wind Gliders**.
-  - **6 Teleport Waypoints, 18 Hinged-Lid 3D Chests & Open-World Puzzles**: Light Waypoints, follow 6 glowing 3D Seelies, solve 3D fire-brazier puzzles, beat 3D aerial sky-ring gliding trials, pulse the **3D Treasure Compass (`V`)**, and track live regional exploration `%` on the rotating circular minimap.
-- **HD-2D Hand-Painted Watercolor Characters & Climate Travel Wardrobe (`O`)**:
-  - Studio-illustrated transparent watercolor anime characters in true 3D space with soft grounded 3D shadows, automatic climate outfits (**Classic City Trench Coat**, **Northeast Fur-Hood Snow Parka & Earmuffs**, **Singapore Tropical Summer Linen & Straw Sunhat**), plus a hand-painted black cat companion (`Lv.2+`).
+  - **Future Travel Wishlist**: Sichuan Jinli Swept-Eave Teahouse, Bamboo Forest & Mount Gongga Peaks, Northeast China Xuexiang Snow Cottages, Harbin Ice-Lantern Pavilions, **Climbable 26.8m Changbai Snow Peak** & **Frozen Songhua River Ice-Fishing Lake**, Singapore Marina Bay Sculpted Supertrees with Walkable OCBC Skyway, Marina Bay Sands & ArtScience Lotus Sunset.
+- **True 3D Genshin-Style Exploration (Swimming, Collisions & Zero Grind)**:
+  - **360° Orbit Camera, Open-Sea 3D Swimming & Smooth Building Collisions**: Free camera drag & scroll zoom with wall/water collision guard, WASD / 360° touch joystick, solid cylinder & oriented-box sliding collisions against cabins/teahouses/trees/pillars, **open-sea & lake swimming** with breaststroke animation & wake ripples (plus a lily-pad floatie for the black cat!), 11 swirling 3D updraft wind currents, and dual-wing **3D Sunset Wind Gliders**.
+  - **6 Teleport Waypoints, 19 Hinged-Lid 3D Chests & Open-World Puzzles**: Light Waypoints, follow 6 glowing 3D Seelies, solve 3D fire-brazier puzzles, climb the Changbai Snow Peak & glide back down, beat 3D aerial sky-ring gliding trials, pulse the **3D Treasure Compass (`V`)**, and track live regional exploration `%` on the rotating circular minimap.
+- **Sculpted Cel-Shaded 3D Genshin-Style Anime Characters & Climate Wardrobe (`O`)**:
+  - Articulated 3D anime hero rigs with 4-band cel-shading, high-res painted anime faces, sculpted layered flowing hair, glowing hip Vision charms, flowing coat-tails/skirts, and 3 full 3D regional climate outfits (**Classic City Trench Coat**, **Northeast Fur-Hood Snow Parka & Fluffy Earmuffs**, **Singapore Tropical Linen Shirt & Woven Straw Sunhat**), accompanied by sculpted 3D Luo Xiaohei and a nodding 3D New Year Penguin.
 - **Real-Life Redeemable Keepsake Vouchers & Stamped Ticket Generator**:
   - Redeem earned Starlight Coins and `50% / 100%` World Exploration milestones for 9 real-life keepsake vouchers (including selectable Sichuan/Dongbei/Singapore travel ticket and a custom blank wish voucher), each rendering a downloadable Retina vintage notched PNG ticket with serial number, seal, and copyable WeChat redemption code.
 - **Landscape-First Mobile RPG Experience (Native & Auto-Rotated)**:
