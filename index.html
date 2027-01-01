@@ -10788,27 +10788,122 @@ function createAnimeCharacter(isHer) {
     legs.push({ hip, knee, side: s });
   }
 
-  // ==================== STUDIO-GRADE 25K-TRIANGLE VROID ANIME HUMANOID LOADER & RIG ====================
+  // ==================== STUDIO-GRADE CC0 30K-40K VROID ANIME HUMANOID LOADER & GENSHIN STYLING ====================
   let curOutfitMode = 'classic';
   let vrmState = null;
+
+  // Skinning-aware whisper-fine Genshin anime ink contour (works cleanly with 54-bone SkinnedMesh + alpha cutouts!)
+  function createSkinnedOutlineMesh(srcMesh, thick, hex) {
+    if (!srcMesh.isSkinnedMesh || !srcMesh.skeleton) return null;
+    const orig = srcMesh.material;
+    const outMat = new THREE.MeshLambertMaterial({
+      color: 0x000000,
+      emissive: new THREE.Color(hex),
+      emissiveIntensity: 1.0,
+      map: orig ? orig.map : null,
+      alphaTest: (orig && orig.alphaTest > 0) ? orig.alphaTest : 0.45,
+      side: THREE.BackSide
+    });
+    outMat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\n transformed += normalize(objectNormal) * ${thick.toFixed(5)};`
+      );
+    };
+    outMat.customProgramCacheKey = () => 'vrmSkinnedOutline_' + thick.toFixed(4) + '_' + hex;
+    const outMesh = new THREE.SkinnedMesh(srcMesh.geometry, outMat);
+    outMesh.bind(srcMesh.skeleton, srcMesh.bindMatrix);
+    outMesh.frustumCulled = false;
+    outMesh.castShadow = false;
+    outMesh.receiveShadow = false;
+    return outMesh;
+  }
+
+  // Sculpted Genshin-style flowing Traveler Half-Cape & Golden Clasp (drapes cleanly behind shoulders +Z!)
+  function buildVrmTravelerCape(forHer) {
+    const pivot = new THREE.Group();
+    const wTop = forHer ? 0.24 : 0.28;
+    const wBot = forHer ? 0.40 : 0.44;
+    const len = forHer ? 0.48 : 0.58;
+    const segW = 10, segH = 12;
+    const geo = new THREE.PlaneGeometry(1, len, segW, segH);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const u = pos.getX(i); // -0.5..0.5
+      const y = pos.getY(i); // -len/2..len/2
+      const t = 0.5 - y / len; // 0 at top collar -> 1 at bottom hem
+      const width = wTop + (wBot - wTop) * Math.pow(t, 0.85);
+      // Asymmetric stylish diagonal Traveler hem for him; graceful scalloped princess mantle for her!
+      const asym = forHer ? (-Math.cos(u * Math.PI * 2) * 0.025 * t) : (u * 0.14 * t);
+      const x = u * width;
+      const ny = -t * len + asym;
+      // Gentle drape curving outward over back & skirt/hips (+Z in VRM bone space!)
+      const z = 0.022 + Math.pow(t, 1.35) * (forHer ? 0.14 : 0.11) + (1 - Math.abs(u) * 1.4) * 0.028 * Math.sin(t * Math.PI);
+      pos.setXYZ(i, x, ny, z);
+    }
+    geo.computeVertexNormals();
+    const capeMat = toonMat(forHer ? 0xf9e2ea : 0x1d315e, {
+      side: THREE.DoubleSide,
+      rimStrength: 0.22,
+      rimColor: 0xffe4b8
+    });
+    const capeMesh = new THREE.Mesh(geo, capeMat);
+    capeMesh.castShadow = true;
+    pivot.add(capeMesh);
+
+    // Champagne-gold embroidered Genshin hem trim strip!
+    const trimGeo = new THREE.PlaneGeometry(wBot * 0.98, 0.028, 10, 1);
+    const tp = trimGeo.attributes.position;
+    for (let i = 0; i < tp.count; i++) {
+      const u = tp.getX(i) / (wBot * 0.98);
+      const dy = tp.getY(i);
+      const asym = forHer ? (-Math.cos(u * Math.PI * 2) * 0.025) : (u * 0.14);
+      const z = 0.026 + (forHer ? 0.142 : 0.112) + (1 - Math.abs(u) * 1.4) * 0.008;
+      tp.setXYZ(i, tp.getX(i), -len + asym + dy + 0.015, z);
+    }
+    trimGeo.computeVertexNormals();
+    const goldMat = toonMat(0xf0c975, { side: THREE.DoubleSide, emissive: new THREE.Color(0x5a4218), emissiveIntensity: 0.24 });
+    pivot.add(new THREE.Mesh(trimGeo, goldMat));
+
+    // Twin golden shoulder star clasps + delicate back brooch!
+    for (const s of [-1, 1]) {
+      const clasp = new THREE.Mesh(new THREE.OctahedronGeometry(0.019, 0), goldMat);
+      clasp.scale.set(1.0, 1.0, 0.55);
+      clasp.position.set(s * (wTop * 0.44), -0.008, 0.024);
+      pivot.add(clasp);
+    }
+    const starBrooch = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), toonMat(forHer ? 0xffe49c : 0x72c8f8, { emissive: new THREE.Color(forHer ? 0x805820 : 0x245888), emissiveIntensity: 0.35 }));
+    starBrooch.scale.set(1.0, 1.25, 0.5);
+    starBrooch.position.set(0, -0.028, 0.036);
+    pivot.add(starBrooch);
+
+    pivot.userData.capeMat = capeMat;
+    pivot.position.set(0, 0.145, forHer ? 0.098 : 0.112);
+    return pivot;
+  }
 
   function applyVrmOutfit(mode) {
     if (!vrmState) return;
     const m = (mode === 'winter' || mode === 'summer') ? mode : 'classic';
-    const { clothMats, acc } = vrmState;
+    const { clothMats, acc, vrmCape } = vrmState;
     if (acc.winterHat) acc.winterHat.visible = m === 'winter';
     if (acc.winterScarf) acc.winterScarf.visible = m === 'winter';
     if (acc.summerHat) acc.summerHat.visible = isHer && m === 'summer';
     if (acc.summerExtras) acc.summerExtras.visible = m === 'summer';
-    // Distinct, rich climate outfit palettes on real VRoid sculpted clothing materials!
+    if (vrmCape) {
+      vrmCape.userData.modeVisible = m !== 'summer';
+      if (isHer) vrmCape.userData.capeMat.color.setHex(m === 'winter' ? 0xe8c4a4 : 0xf9e2ea);
+      else vrmCape.userData.capeMat.color.setHex(m === 'winter' ? 0x7b2434 : 0x1d315e);
+    }
+    // Preserve pure studio princess-dress & tailored traveler colors in Classic; gentle climate hues in Winter/Summer!
     for (const cm of clothMats) {
       const n = (cm.name || '').toLowerCase();
       if (n.includes('tops')) {
-        if (isHer) cm.color.setHex(m === 'winter' ? 0xeab684 : (m === 'summer' ? 0xffe994 : 0xf7cfd8));
-        else cm.color.setHex(m === 'winter' ? 0xfff4e6 : (m === 'summer' ? 0x62bcf4 : 0x5272b0));
+        if (isHer) cm.color.setHex(m === 'winter' ? 0xf5ddc8 : (m === 'summer' ? 0xfff8e6 : 0xffffff));
+        else cm.color.setHex(m === 'winter' ? 0xdbe6f6 : (m === 'summer' ? 0xe6f2ff : 0xffffff));
       } else if (n.includes('bottoms')) {
-        if (isHer) cm.color.setHex(m === 'winter' ? 0x9c4050 : (m === 'summer' ? 0xe8d8be : 0xffffff));
-        else cm.color.setHex(m === 'winter' ? 0x48526a : (m === 'summer' ? 0x5a78a4 : 0xffffff));
+        if (isHer) cm.color.setHex(0xffffff);
+        else cm.color.setHex(m === 'summer' ? 0x627ea8 : 0xffffff);
       }
     }
   }
@@ -10823,15 +10918,17 @@ function createAnimeCharacter(isHer) {
     loader.load(src, (gltf) => {
       const model = gltf.scene;
       const vrmPivot = new THREE.Group();
-      const sc = isHer ? 1.28 : 1.20;
+      // Exact heights: Sakurada_Fumiriya (1.922m -> 2.21m), Victoria_Rubin (1.737m -> 2.05m), both grounded at y=0!
+      const sc = isHer ? 1.18 : 1.15;
       vrmPivot.scale.set(sc, sc, sc);
       vrmPivot.rotation.y = Math.PI; // VRM 0.x faces -Z -> rotate 180 deg to face +Z!
-      vrmPivot.position.y = isHer ? 0.065 : 0.0;
+      vrmPivot.position.y = 0.0;
       vrmPivot.add(model);
 
-      // Convert PBR materials into luminous Genshin/VRoid cel-shaded anime materials!
+      // Convert PBR materials into luminous Genshin/VRoid cel-shaded anime materials (preserving EXACT baseColorFactor!)
       const clothMats = [];
       const faceMeshes = [];
+      const outlineQueue = [];
       model.traverse((obj) => {
         if (!obj.isMesh) return;
         obj.frustumCulled = false;
@@ -10843,7 +10940,7 @@ function createAnimeCharacter(isHer) {
         const isEyeOrDetail = nl.includes('eye') || nl.includes('brow') || nl.includes('lash') || nl.includes('mouth');
         const isSkin = nl.includes('skin') || nl.includes('face_00');
         const isHair = nl.includes('hair');
-        const isCloth = nl.includes('cloth') || nl.includes('tops') || nl.includes('bottoms') || nl.includes('shoes');
+        const isCloth = nl.includes('cloth') || nl.includes('tops') || nl.includes('bottoms') || nl.includes('shoes') || nl.includes('accessory');
         if (orig && orig.map) orig.map.encoding = THREE.sRGBEncoding;
 
         let newMat;
@@ -10859,13 +10956,15 @@ function createAnimeCharacter(isHer) {
           const isLine = nl.includes('eyeline') || nl.includes('lash');
           const isBrow = nl.includes('brow');
           const pFactor = isWhite ? 0 : (isIris ? -2 : (isHigh ? -4 : -5));
-          let tintHex = 0xf4ebe5;
-          if (isLine) tintHex = isHer ? 0x5c342b : 0x241c24;
-          else if (isBrow) tintHex = isHer ? 0x76483c : 0x2a222b;
-          else if (isIris) tintHex = isHer ? 0xeddcd0 : 0xf4efe9;
-          else if (isHigh) tintHex = 0xfffaf0;
+          // Preserve genuine VRoid baseColorFactor on brows, eyelashes & eyelines (critical for Victoria & Fumiriya!)
+          let matCol = (orig && orig.color) ? orig.color.clone() : new THREE.Color(0xffffff);
+          if (isWhite) matCol.setHex(0xf5efe9);
+          else if (isIris) matCol.multiplyScalar(0.95);
+          else if (isHigh) matCol.setHex(0xfffef8);
+          else if (isLine && matCol.r > 0.7 && matCol.g > 0.7) matCol.setHex(isHer ? 0x4e2b24 : 0x221922);
+          else if (isBrow && matCol.r > 0.85 && matCol.g > 0.85 && matCol.b > 0.85) matCol.setHex(isHer ? 0xb48a5c : 0x2d2224);
           newMat = new THREE.MeshBasicMaterial({
-            color: tintHex,
+            color: matCol,
             map: orig ? orig.map : null,
             side: THREE.DoubleSide,
             transparent: !isWhite && !isIris && Boolean(orig && orig.transparent),
@@ -10877,31 +10976,47 @@ function createAnimeCharacter(isHer) {
           });
           obj.renderOrder = isWhite ? 1 : (isIris ? 2 : (isHigh ? 3 : 4));
         } else {
+          let baseCol = isSkin
+            ? new THREE.Color(isHer ? 0xf2dbd0 : 0xf4dcd0)
+            : ((orig && orig.color) ? orig.color.clone() : new THREE.Color(0xffffff));
+          // Fix Fumiriya's VRoid beta purple-tinted shadow hair layer (HairBack / Hair_02) into natural warm chestnut-auburn!
+          if (!isHer && isHair && (nl.includes('hairback') || nl.includes('hair_02'))) {
+            baseCol = new THREE.Color(0x6b4536);
+          }
           const matOpts = {
             map: orig ? orig.map : null,
             side: THREE.DoubleSide,
             transparent: Boolean(orig && orig.transparent),
             alphaTest: (orig && orig.alphaTest > 0) ? orig.alphaTest : ((isHair || isCloth) && orig && orig.transparent ? 0.42 : 0),
-            rimStrength: isSkin ? 0.04 : 0.14,
-            rimColor: isSkin ? 0xffc096 : 0xffe2b4
+            rimStrength: isSkin ? 0.05 : (isHair ? 0.22 : 0.16),
+            rimColor: isSkin ? 0xffc69e : 0xffe4b8
           };
           if (isSkin) {
             matOpts.emissive = new THREE.Color(0x36201a);
-            matOpts.emissiveIntensity = isHer ? 0.03 : 0.07;
+            matOpts.emissiveIntensity = 0.04;
           } else if (isHair) {
-            matOpts.emissive = new THREE.Color(0x2c1e20);
-            matOpts.emissiveIntensity = 0.14;
+            matOpts.emissive = baseCol.clone().multiplyScalar(0.14);
+            matOpts.emissiveIntensity = 1.0;
           } else {
-            matOpts.emissive = new THREE.Color(0x241e2a);
-            matOpts.emissiveIntensity = 0.12;
+            matOpts.emissive = new THREE.Color(0x221c28);
+            matOpts.emissiveIntensity = 0.11;
           }
-          newMat = toonMat(isSkin ? (isHer ? 0xe7cab9 : 0xf4dcd0) : 0xffffff, matOpts);
+          newMat = toonMat(baseCol, matOpts);
+          // Queue whisper-fine Genshin anime ink outline on opaque hair & clothing skinned meshes!
+          if ((isCloth || (isHair && !nl.includes('hairback'))) && !matOpts.transparent && obj.isSkinnedMesh) {
+            outlineQueue.push({ mesh: obj, thick: isHair ? 0.0020 : 0.0026, hex: isHer ? 0x4a2930 : 0x261c2c });
+          }
         }
         newMat.name = matName;
         obj.material = newMat;
         obj.castShadow = !isEyeOrDetail;
         if (isCloth) clothMats.push(newMat);
       });
+
+      for (const q of outlineQueue) {
+        const outMesh = createSkinnedOutlineMesh(q.mesh, q.thick, q.hex);
+        if (outMesh && q.mesh.parent) q.mesh.parent.add(outMesh);
+      }
 
       // Resolve all 54 real humanoid bones, spring bones & facial blendshapes from extras.vrmMeta!
       const meta = (gltf.asset && gltf.asset.extras && gltf.asset.extras.vrmMeta) || {};
@@ -10914,47 +11029,50 @@ function createAnimeCharacter(isHer) {
       const springs = (meta.springs || []).map(nm => byName[nm]).filter(Boolean);
       const blends = meta.blends || {};
 
-      // Attach real 3D Sunset Wind Glider onto real chest bone (VRM back = +Z!)
+      // Attach real 3D Sunset Wind Glider + Flowing Genshin Traveler Half-Cape onto real chest bone!
       const vrmGlider = build3DSunsetGlider();
       vrmGlider.scale.setScalar(1 / sc);
       vrmGlider.rotation.y = Math.PI;
-      vrmGlider.position.set(0, 0.08, 0.15);
+      vrmGlider.position.set(0, 0.08, 0.16);
       (b.chest || b.spine || model).add(vrmGlider);
 
-      // Attach regional 3D accessories directly to real humanoid head / chest / rightHand bones!
+      const vrmCape = buildVrmTravelerCape(isHer);
+      (b.chest || b.spine || model).add(vrmCape);
+
+      // Attach regional 3D accessories directly to real humanoid head / chest bones!
       const acc = {};
       if (b.head) {
         // Winter headwear (Beanie for Haoxiang, Fluffy Earmuffs for Lin Mr.)
         const wHat = new THREE.Group();
         if (isHer) {
-          const band = new THREE.Mesh(new THREE.TorusGeometry(.125, .011, 8, 22, Math.PI), toonMat(0xc47c44));
+          const band = new THREE.Mesh(new THREE.TorusGeometry(.128, .011, 8, 22, Math.PI), toonMat(0xc47c44));
           band.position.set(0, .105, -.005); wHat.add(band);
           for (const s of [-1, 1]) {
             const muff = new THREE.Mesh(new THREE.SphereGeometry(.044, 12, 10), toonMat(0xfff8f2));
-            muff.scale.set(.74, 1.05, 1.05); muff.position.set(s * .128, .085, -.005); wHat.add(muff);
+            muff.scale.set(.74, 1.05, 1.05); muff.position.set(s * .132, .085, -.005); wHat.add(muff);
           }
         } else {
-          const beanie = new THREE.Mesh(new THREE.SphereGeometry(.146, 22, 14, 0, Math.PI * 2, 0, Math.PI * .48), toonMat(0x7c685c));
-          beanie.position.set(0, .148, .006); wHat.add(beanie);
-          const cuff = new THREE.Mesh(new THREE.TorusGeometry(.142, .022, 8, 22), toonMat(0x635248));
-          cuff.rotation.x = Math.PI / 2; cuff.position.set(0, .158, .006); wHat.add(cuff);
+          const beanie = new THREE.Mesh(new THREE.SphereGeometry(.148, 22, 14, 0, Math.PI * 2, 0, Math.PI * .48), toonMat(0x7c685c));
+          beanie.position.set(0, .152, .006); wHat.add(beanie);
+          const cuff = new THREE.Mesh(new THREE.TorusGeometry(.144, .022, 8, 22), toonMat(0x635248));
+          cuff.rotation.x = Math.PI / 2; cuff.position.set(0, .162, .006); wHat.add(cuff);
           const pom = new THREE.Mesh(new THREE.SphereGeometry(.034, 10, 8), toonMat(0xfff8f2));
-          pom.position.set(0, .302, .006); wHat.add(pom);
+          pom.position.set(0, .306, .006); wHat.add(pom);
         }
         wHat.visible = false;
         b.head.add(wHat);
         acc.winterHat = wHat;
 
-        // Summer wide-brim woven straw hat with coral ribbon for Lin Mr. (seated snugly on crown)!
+        // Summer wide-brim woven straw hat with coral ribbon for Lin Mr. (seated snugly on Victoria's golden crown)!
         if (isHer) {
           const sHat = new THREE.Group();
           const stMat = toonMat(0xffffff, { map: getStrawTex(), side: THREE.DoubleSide });
-          const brim = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.105, .005), new THREE.Vector2(.185, -.008), new THREE.Vector2(.27, -.034)], 32), stMat);
-          brim.position.set(0, .163, .008); brim.rotation.x = .09; sHat.add(brim);
-          const crown = new THREE.Mesh(new THREE.CylinderGeometry(.094, .114, .076, 22), stMat);
-          crown.position.set(0, .198, .010); crown.rotation.x = .09; sHat.add(crown);
-          const rib = new THREE.Mesh(new THREE.TorusGeometry(.111, .011, 8, 22), toonMat(0xe86a82));
-          rib.rotation.x = Math.PI / 2 + .09; rib.position.set(0, .172, .011); sHat.add(rib);
+          const brim = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.108, .005), new THREE.Vector2(.19, -.008), new THREE.Vector2(.28, -.034)], 32), stMat);
+          brim.position.set(0, .166, .004); brim.rotation.x = .08; sHat.add(brim);
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(.096, .118, .076, 22), stMat);
+          crown.position.set(0, .202, .006); crown.rotation.x = .08; sHat.add(crown);
+          const rib = new THREE.Mesh(new THREE.TorusGeometry(.114, .011, 8, 22), toonMat(0xe86a82));
+          rib.rotation.x = Math.PI / 2 + .08; rib.position.set(0, .176, .007); sHat.add(rib);
           sHat.visible = false;
           b.head.add(sHat);
           acc.summerHat = sHat;
@@ -10962,18 +11080,18 @@ function createAnimeCharacter(isHer) {
       }
 
       if (b.chest) {
-        // Cozy knitted scarf around neck/chest (Winter mode only — cleanly clears hoodie collar!)
+        // Cozy knitted scarf around neck/chest (Winter mode only — snug around shirt collar!)
         const wScarf = new THREE.Group();
         const scMat = toonMat(isHer ? 0xfff2dc : 0xc42832);
-        const sRing = new THREE.Mesh(new THREE.TorusGeometry(.114, .026, 10, 22), scMat);
-        sRing.rotation.x = Math.PI / 2; sRing.position.set(0, .166, -.008); wScarf.add(sRing);
-        const sTail = new THREE.Mesh(new THREE.BoxGeometry(.054, .23, .018), scMat);
-        sTail.position.set(isHer ? -.048 : .048, .048, -.166); sTail.rotation.x = -.10; wScarf.add(sTail);
+        const sRing = new THREE.Mesh(new THREE.TorusGeometry(.104, .024, 10, 22), scMat);
+        sRing.rotation.x = Math.PI / 2; sRing.position.set(0, .150, -.006); wScarf.add(sRing);
+        const sTail = new THREE.Mesh(new THREE.BoxGeometry(.052, .22, .018), scMat);
+        sTail.position.set(isHer ? -.046 : .046, .036, -.124); sTail.rotation.x = -.08; wScarf.add(sTail);
         wScarf.visible = false;
         b.chest.add(wScarf);
         acc.winterScarf = wScarf;
 
-        // Summer travel camera + leather strap on Haoxiang's chest!
+        // Summer travel camera on Haoxiang's chest!
         if (!isHer) {
           const sEx = new THREE.Group();
           const cBody = new THREE.Mesh(new THREE.BoxGeometry(.078, .054, .038), toonMat(0x28242c));
@@ -10985,7 +11103,7 @@ function createAnimeCharacter(isHer) {
           cGlass.rotation.y = Math.PI; cGlass.position.set(.005, -.002, -.039);
           const cGrp = new THREE.Group();
           cGrp.add(cBody, cTop, cLens, cGlass);
-          cGrp.position.set(-.076, -.032, -.152); cGrp.rotation.set(-.06, -.22, .10);
+          cGrp.position.set(-.076, -.032, -.148); cGrp.rotation.set(-.06, -.22, .10);
           sEx.add(cGrp);
           sEx.visible = false;
           b.chest.add(sEx);
@@ -10993,13 +11111,12 @@ function createAnimeCharacter(isHer) {
         }
       }
 
-      // Keep both hands gracefully poised without bulky hand props clipping sleeves/gondolas!
       acc.heldDrink = null;
 
       const baseHipsY = b.hips ? b.hips.position.y : 0.95;
       root.add(vrmPivot);
-      rig.visible = false; // Seamlessly swap out procedural fallback for real 25K-triangle anime character!
-      vrmState = { vrmPivot, model, b, springs, blends, faceMeshes, clothMats, vrmGlider, acc, baseHipsY };
+      rig.visible = false; // Seamlessly swap out procedural fallback for real 30K-40K CC0 anime character!
+      vrmState = { vrmPivot, model, b, springs, blends, faceMeshes, clothMats, vrmGlider, vrmCape, acc, baseHipsY };
       root.userData.vrmReady = true;
       window.__vrmLoadedCount = (window.__vrmLoadedCount || 0) + 1;
       if (window.__vrmLoadedCount >= 2 && document.body) document.body.dataset.vrmReady = '1';
@@ -11110,7 +11227,7 @@ function createAnimeCharacter(isHer) {
 
     // ==================== REAL 54-BONE STUDIO VROID HUMANOID ANIMATION ENGINE ====================
     if (vrmState) {
-      const { vrmPivot, b, springs, blends, faceMeshes, vrmGlider, acc, baseHipsY } = vrmState;
+      const { vrmPivot, b, springs, blends, faceMeshes, vrmGlider, vrmCape, acc, baseHipsY } = vrmState;
       const lerpK = Math.min(1, dt * 12);
       const setR = (bone, rx, ry, rz) => {
         if (!bone) return;
@@ -11132,11 +11249,19 @@ function createAnimeCharacter(isHer) {
         }
       }
 
-      // 2. Gentle VRM Hair & Hood Spring-Bone Breeze Sway
+      // 2. Gentle VRM Hair Spring-Bone & Genshin Traveler Cape Breeze Animation!
       const swayAmp = 0.04 + Math.min(0.16, speed * 0.015);
       for (let i = 0; i < springs.length; i++) {
         springs[i].rotation.x = Math.sin(now * .004 + i * .9) * swayAmp + (gliding ? 0.22 : 0);
         springs[i].rotation.z = Math.cos(now * .0035 + i * 1.1) * (swayAmp * .65);
+      }
+      if (vrmCape) {
+        vrmCape.visible = Boolean(vrmCape.userData.modeVisible) && !swimming && !climbing;
+        if (vrmCape.visible) {
+          const targetPitch = (gliding ? -0.26 : (airborne ? -0.16 : -Math.min(0.15, speed * 0.016))) + breeze * 0.038;
+          vrmCape.rotation.x += (targetPitch - vrmCape.rotation.x) * Math.min(1, dt * 8);
+          vrmCape.rotation.z = Math.cos(now * .0036 + (isHer ? 1.4 : 0)) * (0.025 + Math.min(0.04, speed * 0.004));
+        }
       }
 
       if (acc.heldDrink) acc.heldDrink.visible = !swimming && !gliding && !climbing;
@@ -11683,49 +11808,255 @@ function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch {}
 }
 
-/* ==================== AUDIO ENGINE (ADAPTIVE MUSIC + RPG SFX) ==================== */
-let audioCtx, masterGain, musicOn = false, musicTimer = null, musicStep = 0, nextNoteTime = 0, userMuted = false;
+/* ==================== AUDIO ENGINE (3-MOVEMENT CHAT-MEMORY SOUNDTRACK + RPG SFX) ==================== */
+let audioCtx, masterGain, reverbBus, musicOn = false, musicTimer = null, musicStep = 0, nextNoteTime = 0, userMuted = false;
 let currentScene = '1';
-const lullaby = [
-  [50,57,64,69,73,76,0,71], [47,54,62,69,0,66,62,0],
-  [43,50,59,62,69,71,74,0], [45,52,61,64,0,71,69,0],
-  [42,49,57,64,69,73,76,78], [47,54,62,66,0,74,71,0],
-  [43,50,57,62,66,71,69,64], [45,52,59,61,64,0,57,0]
-];
-const sceneShift = { '1': 0, '2': -2, 'cafe': 5, '3': 3, '4': 2, '5': 0, 'lake': 0 };
+let activeTrackId = 'legend';
 
-function playTone(midi, when, gain = .05, decay = 1.6) {
+const TRACK_BY_SCENE = { '1': 'legend', '2': 'folk', 'cafe': 'folk', '3': 'folk', '4': 'ido', '5': 'legend', 'lake': 'legend' };
+const TRACK_META = {
+  legend: {
+    name: '弦乐暮光 · 11.27《传奇》弦乐灵感',
+    bpm: 74,
+    // 32-step lush G-major cinematic string-orchestra ballad (4 beats x 8 bars, 8th-note grid = 64 steps; stored as 32 quarter-beat events + sub-arps)
+    stepSec: 0.405,
+    chords: [
+      [43, 55, 59, 62], [42, 54, 57, 62], [40, 52, 55, 59], [47, 54, 59, 62],
+      [48, 55, 60, 64], [47, 55, 59, 62], [45, 52, 57, 60], [50, 57, 62, 66]
+    ],
+    melody: [
+      71,  0, 74, 76,  79,  0, 78, 74,   76,  0, 74, 71,  74,  0,  0,  0,
+      72,  0, 74, 76,  79,  0, 81, 79,   78,  0, 76, 74,  74,  0,  0,  0,
+      79,  0, 81, 83,  86,  0, 83, 79,   81,  0, 79, 76,  74,  0, 71,  0,
+      72, 74, 76, 79,  78,  0, 76, 74,   71,  0, 74,  0,  79,  0,  0,  0
+    ],
+    arp: [55, 62, 67, 71, 62, 67, 71, 74]
+  },
+  ido: {
+    name: '微醺钢琴华尔兹 · 04.04《I Do》浪漫氛围',
+    bpm: 88,
+    // 48-step romantic 3/4 F-major piano & celesta courtyard waltz (8 bars x 6 eighth-notes)
+    stepSec: 0.34,
+    chords: [
+      [41, 53, 57, 60], [45, 52, 57, 60], [46, 53, 58, 62], [48, 55, 60, 64],
+      [50, 57, 62, 65], [45, 53, 57, 60], [46, 53, 58, 62], [48, 55, 58, 64]
+    ],
+    melody: [
+      69,  0, 72,  74,  0, 72,   76,  0, 74,  72,  0, 69,
+      70,  0, 74,  77,  0, 74,   72,  0,  0,  69,  0,  0,
+      74,  0, 77,  81,  0, 79,   77,  0, 76,  72,  0, 69,
+      70,  0, 72,  74,  0, 76,   77,  0,  0,  72,  0,  0
+    ]
+  },
+  folk: {
+    name: '民谣木吉他晚风 · 08.12《别来无恙》温暖氛围',
+    bpm: 78,
+    // 64-step warm C-major fingerpicked acoustic guitar + nostalgic soft folk flute
+    stepSec: 0.385,
+    chords: [
+      [48, 55, 60, 64], [43, 50, 55, 59], [45, 52, 57, 60], [40, 47, 52, 55],
+      [41, 48, 53, 57], [48, 55, 60, 64], [41, 48, 53, 57], [43, 50, 55, 59]
+    ],
+    melody: [
+      72,  0, 74,  0,  76,  0, 74, 72,   71,  0, 74,  0,  72,  0,  0,  0,
+      69,  0, 72,  0,  76,  0, 79, 76,   74,  0, 72,  0,  71,  0,  0,  0,
+      69, 72, 74,  0,  76,  0, 72,  0,   74, 76, 79,  0,  76,  0,  0,  0,
+      72,  0, 74, 76,  74,  0, 71,  0,   72,  0,  0,  0,   0,  0,  0,  0
+    ]
+  }
+};
+
+function midiToHz(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+// Expressive warm piano / bell tone (also used for UI SFX)
+function playTone(midi, when, gain = .05, decay = 1.6, bright = 1.0) {
   if (!audioCtx || audioCtx.state !== 'running' || !masterGain) return;
-  for (const [partial, level, d] of [[1, 1, decay], [2.004, .18, decay * .5]]) {
+  const f0 = midiToHz(midi);
+  const flt = audioCtx.createBiquadFilter();
+  flt.type = 'lowpass';
+  flt.frequency.setValueAtTime(Math.min(5200, f0 * 4.5 * bright), when);
+  flt.frequency.exponentialRampToValueAtTime(Math.max(420, f0 * 1.4), when + decay * .75);
+  flt.connect(masterGain);
+  if (reverbBus) flt.connect(reverbBus);
+
+  for (const [type, mult, level, d] of [['triangle', 1, 1, decay], ['sine', 2.002, .22 * bright, decay * .55], ['sine', 3.005, .07 * bright, decay * .32]]) {
     const osc = audioCtx.createOscillator();
     const vol = audioCtx.createGain();
-    osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12) * partial;
+    osc.type = type;
+    osc.frequency.value = f0 * mult;
     vol.gain.setValueAtTime(.00001, when);
-    vol.gain.exponentialRampToValueAtTime(gain * level, when + .018);
+    vol.gain.exponentialRampToValueAtTime(gain * level, when + .014);
     vol.gain.exponentialRampToValueAtTime(.00001, when + d);
-    osc.connect(vol).connect(masterGain);
+    osc.connect(vol).connect(flt);
     osc.start(when);
-    osc.stop(when + d + .02);
+    osc.stop(when + d + .03);
   }
+}
+
+// Lush cinematic string ensemble pad (3-voice gentle detune + slow bow swell for 《传奇》弦乐版灵感!)
+function playStringChord(midis, when, dur = 3.2, gain = .024) {
+  if (!audioCtx || audioCtx.state !== 'running' || !masterGain) return;
+  const flt = audioCtx.createBiquadFilter();
+  flt.type = 'lowpass';
+  flt.frequency.setValueAtTime(520, when);
+  flt.frequency.linearRampToValueAtTime(1280, when + dur * .42);
+  flt.frequency.exponentialRampToValueAtTime(640, when + dur);
+  flt.Q.value = 0.7;
+  flt.connect(masterGain);
+  if (reverbBus) flt.connect(reverbBus);
+
+  for (const m of midis) {
+    const f0 = midiToHz(m);
+    for (const detune of [-5, 5]) {
+      const osc = audioCtx.createOscillator();
+      const vol = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.value = f0;
+      osc.detune.value = detune;
+      vol.gain.setValueAtTime(.00001, when);
+      vol.gain.linearRampToValueAtTime(gain / midis.length, when + .46);
+      vol.gain.setValueAtTime(gain / midis.length * .92, when + dur * .72);
+      vol.gain.exponentialRampToValueAtTime(.00001, when + dur + .35);
+      osc.connect(vol).connect(flt);
+      osc.start(when);
+      osc.stop(when + dur + .4);
+    }
+  }
+}
+
+// Warm fingerpicked acoustic guitar pluck (for 《别来无恙》民谣灵感!)
+function playGuitarPluck(midi, when, gain = .042, decay = 1.55) {
+  if (!audioCtx || audioCtx.state !== 'running' || !masterGain) return;
+  const f0 = midiToHz(midi);
+  const flt = audioCtx.createBiquadFilter();
+  flt.type = 'lowpass';
+  flt.frequency.setValueAtTime(Math.min(3400, f0 * 5.2), when);
+  flt.frequency.exponentialRampToValueAtTime(Math.max(360, f0 * 1.35), when + .45);
+  flt.connect(masterGain);
+  if (reverbBus) flt.connect(reverbBus);
+
+  for (const [type, mult, lv] of [['triangle', 1, 1.0], ['sawtooth', 1, .28], ['sine', 2, .16]]) {
+    const osc = audioCtx.createOscillator();
+    const vol = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = f0 * mult;
+    vol.gain.setValueAtTime(.00001, when);
+    vol.gain.exponentialRampToValueAtTime(gain * lv, when + .008);
+    vol.gain.exponentialRampToValueAtTime(.00001, when + decay);
+    osc.connect(vol).connect(flt);
+    osc.start(when);
+    osc.stop(when + decay + .03);
+  }
+}
+
+// Tender breathy flute / vocal-like lead with gentle vibrato
+function playFluteNote(midi, when, dur = 1.2, gain = .038) {
+  if (!audioCtx || audioCtx.state !== 'running' || !masterGain) return;
+  const f0 = midiToHz(midi);
+  const osc = audioCtx.createOscillator();
+  const vib = audioCtx.createOscillator();
+  const vibG = audioCtx.createGain();
+  const vol = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = f0;
+  vib.frequency.value = 5.0;
+  vibG.gain.value = 2.2;
+  vib.connect(vibG).connect(osc.frequency);
+  vol.gain.setValueAtTime(.00001, when);
+  vol.gain.linearRampToValueAtTime(gain, when + .12);
+  vol.gain.setValueAtTime(gain * .85, when + dur * .72);
+  vol.gain.exponentialRampToValueAtTime(.00001, when + dur + .15);
+  osc.connect(vol).connect(masterGain);
+  if (reverbBus) vol.connect(reverbBus);
+  osc.start(when); vib.start(when);
+  osc.stop(when + dur + .18); vib.stop(when + dur + .18);
 }
 
 function sfx(notes, gain = .055, gap = .065) {
   if (!audioCtx || audioCtx.state !== 'running' || !masterGain) return;
   const now = audioCtx.currentTime + .01;
-  (Array.isArray(notes) ? notes : [notes]).forEach((n, i) => playTone(n, now + i * gap, gain, .85));
+  (Array.isArray(notes) ? notes : [notes]).forEach((n, i) => playTone(n, now + i * gap, gain, .85, 1.15));
+}
+
+function syncTrackForScene(showNotice = false) {
+  const nextId = TRACK_BY_SCENE[currentScene] || 'legend';
+  if (nextId !== activeTrackId) {
+    activeTrackId = nextId;
+    musicStep = 0;
+    const btn = byId('music');
+    if (btn) btn.title = '配乐：' + TRACK_META[activeTrackId].name + '（点击静音/播放）';
+    if (showNotice && musicOn) toast('切换配乐 · ' + TRACK_META[activeTrackId].name);
+  }
 }
 
 function scheduleMusic() {
   if (!musicOn) return;
   if (nextNoteTime < audioCtx.currentTime) nextNoteTime = audioCtx.currentTime + .06;
-  const shift = sceneShift[currentScene] || 0;
-  while (nextNoteTime < audioCtx.currentTime + .48) {
-    const raw = lullaby[Math.floor(musicStep / 8)][musicStep % 8];
-    const note = raw ? raw + shift : 0;
-    if (note) playTone(note, nextNoteTime, musicStep % 8 < 3 ? .045 : .064, 2.7);
-    if (musicStep % 8 === 0 && note) playTone(note + 19, nextNoteTime + .06, .016, 2.2);
-    nextNoteTime += [.51, .48, .53, .46, .53, .48, .50, .57][musicStep % 8];
-    musicStep = (musicStep + 1) % 64;
+  const targetId = TRACK_BY_SCENE[currentScene] || 'legend';
+  if (targetId !== activeTrackId) { activeTrackId = targetId; musicStep = 0; }
+  const tr = TRACK_META[activeTrackId];
+  const totalSteps = tr.melody.length;
+
+  while (nextNoteTime < audioCtx.currentTime + .52) {
+    const t = nextNoteTime;
+    const s = musicStep % totalSteps;
+
+    if (activeTrackId === 'legend') {
+      // Bar length = 8 steps (~3.24s)
+      const bar = Math.floor(s / 8) % tr.chords.length;
+      const pos = s % 8;
+      const ch = tr.chords[bar];
+      if (pos === 0) {
+        playStringChord(ch, t, tr.stepSec * 8.1, .042);
+        playTone(ch[0], t, .048, 3.0, .75); // warm bass piano anchor
+      }
+      // Flowing sunset piano & harp arpeggio
+      const arpNote = ch[[0, 1, 2, 3, 2, 1, 3, 2][pos]] + (pos >= 4 ? 12 : 0);
+      playTone(arpNote, t + .01, pos === 0 ? .032 : .026, 2.0, .95);
+      // Soaring expressive string-ballad melody + crystalline harmonic octave shimmer
+      const mel = tr.melody[s];
+      if (mel) {
+        playTone(mel, t, .054, 2.5, 1.05);
+        playFluteNote(mel, t + .02, tr.stepSec * 2.2, .022);
+      }
+    } else if (activeTrackId === 'ido') {
+      // Romantic 3/4 waltz (bar length = 6 steps: Beat 1 = 0, Beat 2 = 2, Beat 3 = 4)
+      const bar = Math.floor(s / 6) % tr.chords.length;
+      const pos = s % 6;
+      const ch = tr.chords[bar];
+      if (pos === 0) {
+        playTone(ch[0], t, .052, 2.4, .7);
+        playStringChord([ch[1], ch[2], ch[3]], t, tr.stepSec * 6.0, .022);
+      } else if (pos === 2 || pos === 4) {
+        // Gentle waltz chord accompaniment (oom-pah-pah!)
+        playTone(ch[1], t, .025, 1.1, .85);
+        playTone(ch[2], t + .01, .024, 1.1, .85);
+        playTone(ch[3], t + .02, .022, 1.1, .9);
+      }
+      const mel = tr.melody[s];
+      if (mel) {
+        playTone(mel, t, .056, 2.1, 1.1);
+        if (pos === 0) playTone(mel + 12, t + .02, .016, 1.5, 1.35); // celesta sparkle!
+      }
+    } else {
+      // Warm fingerpicked acoustic folk guitar + tender nostalgic flute (bar length = 8 steps)
+      const bar = Math.floor(s / 8) % tr.chords.length;
+      const pos = s % 8;
+      const ch = tr.chords[bar];
+      const pickOrder = [0, 2, 1, 3, 2, 1, 3, 2];
+      playGuitarPluck(ch[pickOrder[pos]], t, pos === 0 ? .046 : .034, 1.65);
+      if (pos === 4) playGuitarPluck(ch[1] + 12, t + .01, .020, 1.4);
+      const mel = tr.melody[s];
+      if (mel) {
+        playFluteNote(mel, t, tr.stepSec * 2.1, .034);
+        playTone(mel, t, .022, 1.6, .85);
+      }
+    }
+
+    nextNoteTime += tr.stepSec;
+    musicStep = (musicStep + 1) % totalSteps;
   }
   musicTimer = setTimeout(scheduleMusic, 220);
 }
@@ -11745,15 +12076,41 @@ async function startMusic(isAuto = false) {
     musicOn = true;
     await audioCtx.resume();
     if (!musicOn) return;
+    activeTrackId = TRACK_BY_SCENE[currentScene] || 'legend';
+    musicStep = 0;
+
+    // Gentle concert-hall compressor + warm echo reverb send!
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.ratio.value = 3;
+    comp.connect(audioCtx.destination);
+
     masterGain = audioCtx.createGain();
     masterGain.gain.setValueAtTime(.001, audioCtx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(.46, audioCtx.currentTime + (isAuto ? 1.0 : .2));
-    masterGain.connect(audioCtx.destination);
-    nextNoteTime = audioCtx.currentTime + .06;
+    masterGain.gain.linearRampToValueAtTime(.52, audioCtx.currentTime + (isAuto ? 1.1 : .25));
+    masterGain.connect(comp);
+
+    const dly = audioCtx.createDelay(1.0);
+    dly.delayTime.value = 0.34;
+    const fb = audioCtx.createGain();
+    fb.gain.value = 0.28;
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1750;
+    const wet = audioCtx.createGain();
+    wet.gain.value = 0.26;
+    dly.connect(lp).connect(fb).connect(dly);
+    lp.connect(wet).connect(masterGain);
+    reverbBus = dly;
+
+    nextNoteTime = audioCtx.currentTime + .08;
     const btn = byId('music');
-    if (btn) btn.setAttribute('aria-pressed', 'true');
+    if (btn) {
+      btn.setAttribute('aria-pressed', 'true');
+      btn.title = '配乐：' + TRACK_META[activeTrackId].name + '（点击静音/播放）';
+    }
     scheduleMusic();
-    if (isAuto) toast('已开启场景自适应配乐（右上角可静音）');
+    if (isAuto) toast('已开启专属配乐 · ' + TRACK_META[activeTrackId].name);
   } catch {
     stopMusic(false);
   }
@@ -12243,6 +12600,7 @@ function updateZoneUI(zIdx, force = false) {
   const z = DATA.zones[zIdx];
   if (!z) return;
   currentScene = z.scene;
+  syncTrackForScene(!force);
   body.dataset.scene = z.scene;
   byId('zoneName').textContent = z.name;
   byId('zoneTime').textContent = z.id === 'coast' ? formatSunsetTime(SAVE.sunsetVal) : z.time;
@@ -15027,6 +15385,7 @@ function enterEndingVista() {
   gameMode = 'ending';
   body.dataset.view = 'ending';
   currentScene = 'lake';
+  if (typeof syncTrackForScene === 'function') syncTrackForScene(false);
   body.dataset.scene = 'lake';
   byId('titleScreen').hidden = true;
   byId('gameHud').hidden = true;
