@@ -20,6 +20,8 @@ A self-contained, 60fps Genshin-inspired 2D open-world watercolor RPG web experi
   - **Sunset Treasure Compass (`V`) & Live Radar**: Pulse a golden directional wind arc pointing straight to the nearest hidden Chest, Oculus, Seelie, or Waypoint.
 - **Hand-Painted Characters & Climate Travel Wardrobe (`O`)**:
   - Illustrated watercolor chibi sprites & circular party portraits with automatic climate-based outfit changes (**Classic City Trench Coat**, **Northeast Snow Parka & Earmuffs**, **Singapore Tropical Summer Linen & Sunhat**), plus a manual Wardrobe switcher and recruitable black cat companion (`Lv.2+`).
+- **Real-Life Redeemable Keepsake Vouchers & Stamped Ticket Generator**:
+  - Turn earned Starlight Coins and `50% / 100%` World Exploration milestones into 9 real-life keepsake vouchers (from milk tea, iced coffee, fries, and coastal sunset walks to a selectable real-life travel city ticket and a custom blank wish voucher). Each redeemed voucher renders a Retina notched vintage PNG keepsake ticket with serial code, seal, one-click image download / long-press save, and copyable redemption note.
 - **Replayable Mini-Games & Codex**:
   - Coastal timing-bar fishing (`12 R/SR/SSR` catches), 30s Night-Market Dessert & Tea Rush, Rooftop Shooting-Star Catcher, 00:54 Frosted Window, Live Marina Bay Sundial, interactive lake-reflected fireworks, Starlight Shop, and 48-entry Codex.
 - **Bespoke Zero-Emoji Iconography & Procedural Web Audio**:
