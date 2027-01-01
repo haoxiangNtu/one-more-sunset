@@ -1,42 +1,38 @@
-# One More Sunset · 晚霞纪行
+# One More Sunset · 晚霞纪行 3D
 
-A self-contained, 60fps Genshin-inspired 2D open-world watercolor RPG web experience connecting six hand-painted real-world destinations (both visited memories and future travel wishlist cities), featuring multi-tier platforming, updraft wind currents, wind gliding, regional climate outfits, open-world puzzles, replayable mini-games, procedural scene-adaptive music, and persistent `localStorage` progression.
+A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-world RPG web experience uniting six sculpted 3D real-world destinations (visited memories and future travel wishlist cities) on one seamless 3D continent — featuring 360° third-person orbit camera, 3D cel-shaded anime characters, automatic 3D regional climate outfits, 3D updraft wind currents & Sunset Wind Gliders, open-world puzzles, real-life redeemable keepsake vouchers, replayable mini-games, procedural Web Audio music, and `localStorage` persistence.
 
 ## Live Website
 
 - **Play Online**: https://haoxiangntu.github.io/one-more-sunset/
 
-> Works directly in modern desktop and mobile browsers with zero external runtime dependencies.
+> Runs directly in modern desktop and mobile WebGL browsers with zero external runtime dependencies.
 
 ## Features
 
-- **Six Seamless Hand-Painted Real-World Regions**:
-  - **Visited Footprints**: Shenzhen Bay Sunset Desk, Yangshuo West Street Lanterns, Jiangmen ⇄ Shantou New Year Starry Lake.
-  - **Future Travel Wishlist**: Sichuan Jinli Bamboo Teahouse & Snow Mountains, Northeast China Snow Village & Ice Lanterns, Singapore Marina Bay Tropical Sunset.
-- **Genshin-Style Open-World Exploration**:
-  - **Multi-Tier Verticality, Wind Currents & Sunset Glider**: Leap across 24 elevated balconies, eaves, and sky ledges; ride 10 swirling updraft wind currents; deploy the hand-painted **Sunset Wind Glider** with a curved stamina wheel and wind dash.
-  - **18 Sunset Oculi & Resonance Shrine (`Lv.1 → Lv.6`)**: Collect floating Oculi across high ledges and sky currents, then offer them at the Sunset Shrine to permanently expand stamina and glider agility.
-  - **6 Teleport Waypoints, 18 Four-Tier Chests & Open-World Puzzles**: Unlock regional Waypoints, guide 6 Starlight Seelies to their courts, solve multi-brazier lantern puzzles, beat timed sky-ring gliding trials, and track per-region `0% → 100%` exploration progress.
-  - **Sunset Treasure Compass (`V`) & Live Radar**: Pulse a golden directional wind arc pointing straight to the nearest hidden Chest, Oculus, Seelie, or Waypoint.
-- **Hand-Painted Characters & Climate Travel Wardrobe (`O`)**:
-  - Illustrated watercolor chibi sprites & circular party portraits with automatic climate-based outfit changes (**Classic City Trench Coat**, **Northeast Snow Parka & Earmuffs**, **Singapore Tropical Summer Linen & Sunhat**), plus a manual Wardrobe switcher and recruitable black cat companion (`Lv.2+`).
+- **Seamless 360° 3D Six-Region Continent**:
+  - **Visited Footprints**: Shenzhen Bay Sunset Promenade & Statue of the Seven, Yangshuo Guilin Karst Peaks & West Street Lanterns, Jiangmen ⇄ Shantou Highland Starry Lake & 3D Fireworks.
+  - **Future Travel Wishlist**: Sichuan Jinli Upturned-Eave Teahouse, Bamboo Forest & Mount Gongga Peaks, Northeast China Xuexiang Snow Cottages & Harbin Ice-Lantern Pavilions, Singapore Marina Bay Supertrees with Walkable OCBC Skyway & Marina Bay Sands Sunset.
+- **True 3D Genshin-Style Exploration**:
+  - **360° Third-Person Orbit Camera, 3D Gliding & Wind Currents**: Free camera drag & scroll zoom, WASD / 360° touch joystick, sprint dash with curved stamina ring, 10 swirling 3D updraft wind currents, and dual-wing **3D Sunset Wind Gliders**.
+  - **6 Teleport Waypoints, 18 Rotating 3D Oculi, 18 Hinged-Lid 3D Chests & Puzzles**: Light Waypoints, offer Oculi at the 3D Statue of the Seven (`Lv.1 → Lv.6`), follow 6 flying 3D Seelies, solve 3D fire-brazier puzzles, beat 3D aerial sky-ring gliding trials, pulse the **3D Treasure Compass (`V`)**, and track live regional exploration `%` on the rotating circular minimap.
+- **3D Anime Characters & Climate Travel Wardrobe (`O`)**:
+  - Sculpted cel-shaded 3D characters with hand-painted anime face textures and automatic 3D climate outfits (**Classic City Trench Coat**, **Northeast Fur-Hood Snow Parka & Earmuffs**, **Singapore Tropical Summer Linen & Straw Sunhat**), plus a 3D black cat companion (`Lv.2+`).
 - **Real-Life Redeemable Keepsake Vouchers & Stamped Ticket Generator**:
-  - Turn earned Starlight Coins and `50% / 100%` World Exploration milestones into 9 real-life keepsake vouchers (from milk tea, iced coffee, fries, and coastal sunset walks to a selectable real-life travel city ticket and a custom blank wish voucher). Each redeemed voucher renders a Retina notched vintage PNG keepsake ticket with serial code, seal, one-click image download / long-press save, and copyable redemption note.
-- **Replayable Mini-Games & Codex**:
-  - Coastal timing-bar fishing (`12 R/SR/SSR` catches), 30s Night-Market Dessert & Tea Rush, Rooftop Shooting-Star Catcher, 00:54 Frosted Window, Live Marina Bay Sundial, interactive lake-reflected fireworks, Starlight Shop, and 48-entry Codex.
-- **Bespoke Zero-Emoji Iconography & Procedural Web Audio**:
-  - Unified fine-line SVG & `Path2D` vector RPG icons throughout the UI and world canvas, paired with a real-time Web Audio music-box soundtrack.
+  - Redeem earned Starlight Coins and `50% / 100%` World Exploration milestones for 9 real-life keepsake vouchers (including selectable Sichuan/Dongbei/Singapore travel ticket and a custom blank wish voucher), each rendering a downloadable Retina vintage notched PNG ticket with serial number, seal, and copyable WeChat redemption code.
+- **Replayable Mini-Games & Zero-Emoji Vector UI**:
+  - Live 3D Sunset Sundial (moves the real 3D sun & sky dome), Coastal Fishing, Night-Market Dessert Rush, 00:54 Frosted Window, Rooftop Star Catcher, 24-stage Starry Finale, and bespoke fine-line SVG iconography throughout.
 
 ## Controls
 
 | Input | Desktop | Mobile / Touch |
 | :--- | :--- | :--- |
-| Move | `A` / `D` or `←` / `→` (or click ground) | Left/Right D-pad (or tap ground) |
-| Jump / Glide | `Space` / `W` / `↑` (press again mid-air to glide) | `▲` Jump / Glide button |
-| Drop / Dash | `S` / `↓` drop ledge · `Shift` Wind Dash | Automatic updraft wind-current lift |
-| Interact | `E` / `Enter` (or click landmark/chest) | Contextual gold interact pill |
-| Shortcuts | `M` Map · `V` Compass · `O` Wardrobe · `C` Codex · `H` Hug · `Esc` Close | Top-right HUD toolbar & Party Avatars |
+| Move | `W` `A` `S` `D` or Arrow keys | Bottom-left 360° virtual joystick |
+| Camera | Drag mouse to orbit 360° · Scroll wheel to zoom | Drag viewport to orbit 360° |
+| Jump / Glide | `Space` (press again mid-air to deploy 3D Wind Glider) | `▲` Jump / Glide button |
+| Sprint / Interact | `Shift` Sprint · `E` / `F` / `Enter` Interact | Dash button & golden Interact pill |
+| Shortcuts | `M` Map · `V` 3D Compass · `O` Wardrobe · `C` Codex · `H` Hug | Top-right HUD toolbar & circular minimap |
 
 ## Architecture
 
-Compiled into a single self-contained `index.html` with inlined CSS, modular vanilla JavaScript (`icons.js`, `exploration.js`, `engine.js`, `minigames.js`, `ui.js`), Canvas 2D + Web Audio API, and compressed WebP hand-painted watercolor art so it loads cleanly on GitHub Pages and runs offline.
+Compiled into a single self-contained `index.html` bundling Three.js (`0.149`), modular vanilla JS (`icons.js`, `world3d.js`, `characters3d.js`, `engine3d.js`, `minigames.js`, `vouchers.js`, `ui.js`), procedural GLSL sunset sky shader, cel-shaded toon materials, Web Audio API music, and compact WebP calligraphy/portrait art.
