@@ -1,6 +1,6 @@
 # One More Sunset · 晚霞纪行 3D
 
-A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-world RPG web experience uniting six sculpted 3D real-world destinations (visited memories and future travel wishlist cities) on one seamless 3D continent — featuring 360° third-person orbit camera, sculpted cel-shaded 3D Genshin-style anime characters, full 3D open-sea swimming, smooth building/object collisions, custom Makoto Shinkai GLSL sunset sky & reflective ocean shaders, climbable Northeast Changbai Snow Mountain & Songhua River Ice Fishing, automatic 3D regional climate outfits, swirling 3D wind currents & Sunset Wind Gliders, real-life redeemable keepsake vouchers, landscape-first mobile controls, procedural Web Audio music, and `localStorage` persistence.
+A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-world RPG web experience uniting six sculpted 3D real-world destinations (visited memories and future travel wishlist cities) on one seamless 3D continent — featuring 360° third-person orbit camera, sculpted cel-shaded 3D Genshin-style anime characters, **Genshin-style 3D Free-Climbing onto the Marina Bay Sands 57F Swimmable Rooftop Infinity Pool**, full 3D open-sea swimming, smooth building/object collisions, custom Makoto Shinkai GLSL sunset sky & reflective ocean shaders, climbable Northeast Changbai Snow Mountain & Songhua River Ice Fishing, automatic 3D regional climate outfits, swirling 3D wind currents & Sunset Wind Gliders, real-life redeemable keepsake vouchers, landscape-first mobile controls, procedural Web Audio music, and `localStorage` persistence.
 
 ## Live Website
 
@@ -12,10 +12,10 @@ A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-
 
 - **Seamless 360° 3D Six-Region Continent**:
   - **Visited Footprints**: Shenzhen Bay Sunset Promenade & Waterfront Gazebo, Yangshuo Guilin Karst Peaks & West Street Lanterns, Jiangmen ⇄ Shantou Highland Starry Lake & 3D Fireworks.
-  - **Future Travel Wishlist**: Sichuan Jinli Swept-Eave Teahouse, Bamboo Forest & Mount Gongga Peaks, Northeast China Xuexiang Snow Cottages, Harbin Ice-Lantern Pavilions, **Climbable 26.8m Changbai Snow Peak** & **Frozen Songhua River Ice-Fishing Lake**, Singapore Marina Bay Sculpted Supertrees with Walkable OCBC Skyway, Marina Bay Sands & ArtScience Lotus Sunset.
-- **True 3D Genshin-Style Exploration (Swimming, Collisions & Zero Grind)**:
-  - **360° Orbit Camera, Open-Sea 3D Swimming & Smooth Building Collisions**: Free camera drag & scroll zoom with wall/water collision guard, WASD / 360° touch joystick, solid cylinder & oriented-box sliding collisions against cabins/teahouses/trees/pillars, **open-sea & lake swimming** with breaststroke animation & wake ripples (plus a lily-pad floatie for the black cat!), 11 swirling 3D updraft wind currents, and dual-wing **3D Sunset Wind Gliders**.
-  - **6 Teleport Waypoints, 19 Hinged-Lid 3D Chests & Open-World Puzzles**: Light Waypoints, follow 6 glowing 3D Seelies, solve 3D fire-brazier puzzles, climb the Changbai Snow Peak & glide back down, beat 3D aerial sky-ring gliding trials, pulse the **3D Treasure Compass (`V`)**, and track live regional exploration `%` on the rotating circular minimap.
+  - **Future Travel Wishlist**: Sichuan Jinli Swept-Eave Teahouse, Bamboo Forest & Mount Gongga Peaks, Northeast China Xuexiang Snow Cottages, Harbin Ice-Lantern Pavilions, **Climbable 26.8m Changbai Snow Peak** & **Frozen Songhua River Ice-Fishing Lake**, **Expanded Singapore Marina Bay Panorama** featuring Gardens by the Bay Supertrees & Walkable OCBC Skyway, **Climbable Marina Bay Sands with Swimmable 57F SkyPark Rooftop Infinity Pool**, Illuminated Walkable **DNA Helix Bridge**, Sculpted 3D **Merlion Fountain Park** with animated water-arc spray, **Rotating 3D Singapore Flyer**, **Cloud Forest & Flower Dome Glass Conservatories**, ArtScience Lotus Museum, and **Esplanade Durian Concert Hall**.
+- **True 3D Genshin-Style Exploration (Free-Climbing, Swimming, Collisions & Zero Grind)**:
+  - **360° Orbit Camera, 3D Free-Climbing, Open-Sea Swimming & Building Collisions**: Free camera drag & scroll zoom with wall/water collision guard, WASD / 360° touch joystick, solid cylinder & oriented-box sliding collisions, **Genshin-style 3D wall-climbing** (walk into Marina Bay Sands towers, Supertrees, cottages, or teahouse to climb with `Space` climb-leap, back-jump kick-off to glide, companion co-climbing, and automatic rooftop mantle straight onto the **57F Swimmable Rooftop Infinity Pool**!), **open-sea, lake & rooftop infinity-pool swimming** with breaststroke animation & lily-pad floatie for the black cat, 11 swirling 3D updraft wind currents, and dual-wing **3D Sunset Wind Gliders**.
+  - **6 Teleport Waypoints, 20 Hinged-Lid 3D Chests & Open-World Puzzles**: Light Waypoints, follow 6 glowing 3D Seelies, solve 3D fire-brazier puzzles, climb the Changbai Snow Peak or Marina Bay Sands 57F SkyPark (with its rooftop Luxurious Chest) & glide back down, beat 3D aerial sky-ring gliding trials, pulse the **3D Treasure Compass (`V`)**, and track live regional exploration `%` on the rotating circular minimap.
 - **Sculpted Cel-Shaded 3D Genshin-Style Anime Characters & Climate Wardrobe (`O`)**:
   - Articulated 3D anime hero rigs with 4-band cel-shading, high-res painted anime faces, sculpted layered flowing hair, glowing hip Vision charms, flowing coat-tails/skirts, and 3 full 3D regional climate outfits (**Classic City Trench Coat**, **Northeast Fur-Hood Snow Parka & Fluffy Earmuffs**, **Singapore Tropical Linen Shirt & Woven Straw Sunhat**), accompanied by sculpted 3D Luo Xiaohei and a nodding 3D New Year Penguin.
 - **Real-Life Redeemable Keepsake Vouchers & Stamped Ticket Generator**:
@@ -29,9 +29,9 @@ A self-contained, 60fps **real-time 3D WebGL (Three.js)** Genshin-inspired open-
 
 | Input | Desktop | Mobile / Touch |
 | :--- | :--- | :--- |
-| Move | `W` `A` `S` `D` or Arrow keys | Bottom-left 360° virtual joystick |
+| Move / Climb | `W` `A` `S` `D` or Arrow keys (walk into climbable walls to climb) | Bottom-left 360° virtual joystick |
 | Camera | Drag mouse to orbit 360° · Scroll wheel to zoom | Drag viewport to orbit 360° |
-| Jump / Glide | `Space` (press again mid-air to deploy 3D Wind Glider) | `▲` Jump / Glide button |
+| Jump / Glide / Leap | `Space` (mid-air Wind Glider · Climb-Leap while climbing · `S`+`Space` kick-off) | `▲` Jump / Glide / Leap button |
 | Sprint / Interact | `Shift` Sprint · `E` / `F` / `Enter` Interact | Dash button & golden Interact pill |
 | Shortcuts | `M` Map · `V` 3D Compass · `O` Wardrobe · `C` Codex · `H` Hug | Top-right HUD toolbar & circular minimap |
 
